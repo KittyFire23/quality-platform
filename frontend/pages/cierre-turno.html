@@ -1,0 +1,560 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cierre de auditoría por turno | Quality Platform</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .form-container { max-width:1100px; margin:auto; padding:30px; }
+        .form-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:25px; gap:15px; flex-wrap:wrap; }
+        .form-header h1 { margin:0 0 8px; }
+        .form-header p { color:#758195; font-size:14px; }
+        .back-link { color:#2878e8; text-decoration:none; font-size:13px; }
+        .form-card { background:white; border:1px solid #e5e9ef; border-radius:12px; padding:24px; margin-bottom:20px; }
+        .form-card h2 { font-size:17px; margin-bottom:20px; padding-bottom:12px; border-bottom:1px solid #edf0f4; }
+        .fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+        .field { display:flex; flex-direction:column; gap:7px; }
+        .field label { font-size:13px; font-weight:bold; color:#344054; }
+        .field input, .field select, .field textarea { width:100%; border:1px solid #d8dee8; border-radius:7px; padding:11px; font:inherit; font-size:13px; background:white; color:#263449; }
+        .field textarea { min-height:100px; resize:vertical; }
+        .full { grid-column:1/-1; }
+        .hint { font-size:11px; color:#8190a6; }
+        .dynamic-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+        .check-item { display:flex; gap:10px; align-items:center; padding:10px; background:#f7f9fc; border-radius:7px; font-size:13px; }
+        .check-item input { width:16px; height:16px; }
+        .verify-row { display:grid; grid-template-columns:1fr 180px; gap:15px; align-items:center; padding:11px 0; border-bottom:1px solid #edf0f4; font-size:13px; }
+        .verify-row select { padding:9px; border:1px solid #d8dee8; border-radius:7px; background:white; }
+        .actions { display:flex; justify-content:flex-end; gap:12px; margin-top:20px; }
+        .primary-action { background:#159b69; color:white; border:0; border-radius:7px; padding:12px 22px; font-weight:bold; cursor:pointer; }
+        .secondary-action { background:white; color:#536174; border:1px solid #d8dee8; border-radius:7px; padding:12px 18px; cursor:pointer; }
+        .message { margin-top:15px; padding:12px; border-radius:7px; display:none; font-size:13px; }
+        .message.error { display:block; background:#fff0f0; color:#a32626; }
+        .message.success { display:block; background:#eaf8f0; color:#13734d; }
+        .user-bar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:20px; padding:12px 16px; background:#fff; border:1px solid #e5e9ef; border-radius:9px; font-size:13px; color:#536174; }
+        .logout-button { border:1px solid #d8dee8; background:white; padding:8px 12px; border-radius:6px; cursor:pointer; color:#536174; }
+        @media(max-width:650px) {
+            .form-container { padding:18px 12px; }
+            .fields,.dynamic-list { grid-template-columns:1fr; }
+            .verify-row { grid-template-columns:1fr; gap:8px; }
+            .form-card { padding:17px; }
+        }
+    </style>
+</head>
+<body>
+    <main class="form-container">
+
+        <div class="user-bar">
+            <span id="userInfo">Verificando sesión...</span>
+            <button type="button" class="logout-button" onclick="logout()">Cerrar sesión</button>
+        </div>
+
+        <div class="form-header">
+            <div>
+                <a class="back-link" href="/ui/">← Volver al inicio</a>
+                <h1>Cierre de auditoría por turno</h1>
+                <p>Registro de las auditorías de calidad realizadas durante el turno.</p>
+            </div>
+        </div>
+
+        <form id="closureForm">
+            <section class="form-card">
+                <h2>1. Datos generales</h2>
+                <div class="fields">
+                    <div class="field">
+                        <label for="fecha">Fecha</label>
+                        <input type="date" id="fecha" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="turno">Turno</label>
+                        <select id="turno" required>
+                            <option value="">Seleccionar turno</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="auditor">Auditor</label>
+                        <select id="auditor" required>
+                            <option value="">Seleccionar auditor</option>
+                        </select>
+                        <span class="hint" id="auditorHint"></span>
+                    </div>
+
+                    <div class="field">
+                        <label for="sector">Sector</label>
+                        <select id="sector" required>
+                            <option value="">Seleccionar sector</option>
+                            <option value="INYECCIÓN">INYECCIÓN</option>
+                            <option value="ARMADO">ARMADO</option>
+                        </select>
+                    </div>
+
+                    <div class="field full">
+                        <label for="supervisor">Supervisor del sector</label>
+                        <select id="supervisor" required disabled>
+                            <option value="">Primero seleccione un sector</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <section class="form-card" id="autocontrolesCard" hidden>
+                <h2>2. Autocontroles</h2>
+                <div id="autocontroles" class="fields"></div>
+            </section>
+
+            <section class="form-card" id="maquinasCard" hidden>
+                <h2>3. Máquinas auditadas</h2>
+                <p class="hint">Marque todas las máquinas que fueron auditadas.</p>
+                <div id="maquinas" class="dynamic-list"></div>
+            </section>
+
+            <section class="form-card" id="verificacionesCard" hidden>
+                <h2>4. Verificaciones del sector</h2>
+                <div id="verificaciones"></div>
+            </section>
+
+            <section class="form-card" id="observacionesCard" hidden>
+                <h2>5. Observaciones y rechazos</h2>
+                <div class="fields">
+                    <div class="field">
+                        <label for="hubo_observaciones">Resultado</label>
+                        <select id="hubo_observaciones" required>
+                            <option value="">Seleccionar</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="formato_a4">¿Se realizó formato A4 para análisis por NC o INC con rechazo?</label>
+                        <select id="formato_a4" required>
+                            <option value="">Seleccionar</option>
+                            <option value="true">SI</option>
+                            <option value="false">NO</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="numeros_nc">Números de NC</label>
+                        <textarea id="numeros_nc"></textarea>
+                    </div>
+
+                    <div class="field">
+                        <label for="numeros_inc">Números de INC</label>
+                        <textarea id="numeros_inc"></textarea>
+                    </div>
+
+                    <div class="field full">
+                        <label for="conclusion">Conclusión</label>
+                        <textarea id="conclusion" placeholder="Aclarar si se realizaron las dos auditorías. Si no, indicar las máquinas faltantes y los inconvenientes del turno."></textarea>
+                    </div>
+
+                    <div class="field full">
+                        <label for="fotos">Fotografías (máximo 5)</label>
+                        <input type="file" id="fotos" accept="image/*" multiple>
+                        <span class="hint">La carga y almacenamiento de archivos se implementará en una etapa posterior. No se enviarán archivos todavía.</span>
+                    </div>
+                </div>
+            </section>
+
+            <div class="actions">
+                <button type="reset" class="secondary-action">Limpiar</button>
+                <button type="submit" class="primary-action" id="saveButton" disabled>Guardar cierre</button>
+            </div>
+
+            <div id="message" class="message"></div>
+        </form>
+    </main>
+
+    <script>
+        const API = "";
+        const token = sessionStorage.getItem("access_token");
+        const storedUser = sessionStorage.getItem("current_user");
+
+        if (!token || !storedUser) {
+            window.location.replace("/ui/login.html");
+            throw new Error("Sesión no iniciada.");
+        }
+
+        let currentUser;
+
+        try {
+            currentUser = JSON.parse(storedUser);
+
+            if (!currentUser || !currentUser.rol) {
+                throw new Error("Datos de usuario incompletos.");
+            }
+        } catch (error) {
+            sessionStorage.removeItem("access_token");
+            sessionStorage.removeItem("current_user");
+            window.location.replace("/ui/login.html");
+            throw error;
+        }
+
+        const role = String(currentUser.rol).trim().toLowerCase();
+
+        if (!["auditor", "administrador"].includes(role)) {
+            alert("No tenés permisos para acceder a este módulo.");
+            window.location.replace("/ui/");
+            throw new Error("Permisos insuficientes.");
+        }
+
+        document.getElementById("userInfo").textContent =
+            (currentUser.nombre || currentUser.email) + " | " + currentUser.rol;
+
+        function logout() {
+            sessionStorage.removeItem("access_token");
+            sessionStorage.removeItem("current_user");
+            window.location.replace("/ui/login.html");
+        }
+
+        async function apiFetch(url, options = {}) {
+            const headers = new Headers(options.headers || {});
+            headers.set("Authorization", "Bearer " + token);
+
+            const response = await fetch(url, {
+                ...options,
+                headers
+            });
+
+            if (response.status === 401) {
+                sessionStorage.removeItem("access_token");
+                sessionStorage.removeItem("current_user");
+                window.location.replace("/ui/login.html");
+                throw new Error("La sesión venció. Volvé a iniciar sesión.");
+            }
+
+            return response;
+        }
+
+        const sectorSelect = document.getElementById("sector");
+        const form = document.getElementById("closureForm");
+        const $ = id => document.getElementById(id);
+
+        let catalog = null;
+
+        function addOptions(select, values) {
+            select.innerHTML = '<option value="">Seleccionar</option>';
+
+            values.forEach(value => {
+                const option = document.createElement("option");
+                option.value = value;
+                option.textContent = value;
+                select.appendChild(option);
+            });
+        }
+
+        function configureAuditor() {
+            const select = $("auditor");
+
+            if (role === "auditor") {
+                select.innerHTML = "";
+
+                const option = document.createElement("option");
+                option.value = currentUser.nombre;
+                option.textContent = currentUser.nombre;
+                select.appendChild(option);
+
+                select.value = currentUser.nombre;
+                select.disabled = true;
+
+                $("auditorHint").textContent =
+                    "Identidad asignada automáticamente desde tu cuenta.";
+            } else {
+                select.disabled = false;
+                $("auditorHint").textContent =
+                    "El administrador puede seleccionar un auditor del catálogo.";
+            }
+        }
+
+        async function loadBaseCatalog() {
+            try {
+                const response = await apiFetch(
+                    API + "/shift-closures/catalog/INYECCIÓN"
+                );
+
+                if (!response.ok) {
+                    throw new Error("No se pudo cargar el catálogo.");
+                }
+
+                const data = await response.json();
+
+                addOptions($("turno"), data.turnos);
+
+                if (role === "administrador") {
+                    addOptions($("auditor"), data.auditores);
+                }
+
+                configureAuditor();
+
+                $("fecha").value = new Date().toLocaleDateString("en-CA");
+
+            } catch (error) {
+                showMessage("No se pudo conectar con la API: " + error.message, true);
+            }
+        }
+
+        async function loadSector(sector) {
+            catalog = null;
+            $("saveButton").disabled = true;
+
+            [
+                "autocontrolesCard",
+                "maquinasCard",
+                "verificacionesCard",
+                "observacionesCard"
+            ].forEach(id => $(id).hidden = true);
+
+            if (!sector) {
+                $("supervisor").disabled = true;
+                $("supervisor").innerHTML =
+                    '<option value="">Primero seleccione un sector</option>';
+                return;
+            }
+
+            try {
+                const response = await apiFetch(
+                    API + "/shift-closures/catalog/" + encodeURIComponent(sector)
+                );
+
+                if (!response.ok) {
+                    throw new Error("No se pudo cargar el catálogo del sector.");
+                }
+
+                catalog = await response.json();
+
+                addOptions($("supervisor"), catalog.supervisores);
+                $("supervisor").disabled = false;
+
+                addOptions($("hubo_observaciones"), catalog.hubo_observaciones);
+
+                renderAutocontroles();
+                renderMaquinas();
+                renderVerificaciones();
+
+                [
+                    "autocontrolesCard",
+                    "maquinasCard",
+                    "verificacionesCard",
+                    "observacionesCard"
+                ].forEach(id => $(id).hidden = false);
+
+                $("saveButton").disabled = false;
+                showMessage("", false);
+
+            } catch (error) {
+                showMessage(error.message, true);
+            }
+        }
+
+        function renderAutocontroles() {
+            const container = $("autocontroles");
+            container.innerHTML = "";
+
+            catalog.autocontroles.forEach(item => {
+                const wrapper = document.createElement("div");
+                wrapper.className = "field";
+
+                const label = document.createElement("label");
+                label.textContent = item.texto;
+
+                const select = document.createElement("select");
+                select.dataset.id = item.id;
+                select.dataset.type = "autocontrol";
+                select.required = true;
+
+                const options = item.opciones || [];
+                addOptions(select, options);
+
+                if (!options.length) {
+                    select.disabled = true;
+                    select.innerHTML =
+                        '<option value="">Opciones pendientes de definir</option>';
+                }
+
+                wrapper.append(label, select);
+                container.appendChild(wrapper);
+            });
+        }
+
+        function renderMaquinas() {
+            const container = $("maquinas");
+            container.innerHTML = "";
+
+            catalog.maquinas.forEach(machine => {
+                const label = document.createElement("label");
+                label.className = "check-item";
+
+                const input = document.createElement("input");
+                input.type = "checkbox";
+                input.value = machine;
+
+                label.append(input, document.createTextNode(machine));
+                container.appendChild(label);
+            });
+        }
+
+        function renderVerificaciones() {
+            const container = $("verificaciones");
+            container.innerHTML = "";
+
+            catalog.verificaciones.forEach(item => {
+                const row = document.createElement("div");
+                row.className = "verify-row";
+
+                const label = document.createElement("label");
+                label.textContent = item;
+
+                const select = document.createElement("select");
+                select.dataset.verificacion = item;
+                select.required = true;
+
+                addOptions(select, catalog.opciones_verificacion);
+
+                row.append(label, select);
+                container.appendChild(row);
+            });
+        }
+
+        function showMessage(message, error) {
+            const box = $("message");
+            box.textContent = message;
+            box.className = message
+                ? "message " + (error ? "error" : "success")
+                : "message";
+        }
+
+        sectorSelect.addEventListener("change", event => {
+            loadSector(event.target.value);
+        });
+
+        form.addEventListener("reset", () => {
+            setTimeout(() => {
+                catalog = null;
+
+                [
+                    "autocontrolesCard",
+                    "maquinasCard",
+                    "verificacionesCard",
+                    "observacionesCard"
+                ].forEach(id => $(id).hidden = true);
+
+                $("supervisor").disabled = true;
+                $("supervisor").innerHTML =
+                    '<option value="">Primero seleccione un sector</option>';
+
+                configureAuditor();
+
+                $("saveButton").disabled = true;
+                showMessage("", false);
+            }, 0);
+        });
+
+        form.addEventListener("submit", async event => {
+            event.preventDefault();
+
+            if (!catalog) return;
+
+            const autocontroles = {};
+
+            document.querySelectorAll('[data-type="autocontrol"]').forEach(select => {
+                if (select.value) {
+                    autocontroles[select.dataset.id] = select.value;
+                }
+            });
+
+            const maquinas = [
+                ...document.querySelectorAll("#maquinas input:checked")
+            ].map(input => input.value);
+
+            const verificaciones = {};
+
+            document.querySelectorAll("[data-verificacion]").forEach(select => {
+                if (select.value) {
+                    verificaciones[select.dataset.verificacion] = select.value;
+                }
+            });
+
+            const fotos = $("fotos").files;
+
+            if (fotos.length > 5) {
+                showMessage("Solo se permiten hasta 5 fotografías.", true);
+                return;
+            }
+
+            const autocontrolesDisponibles = catalog.autocontroles.filter(
+                item => item.opciones && item.opciones.length
+            );
+
+            if (
+                Object.keys(autocontroles).length !== autocontrolesDisponibles.length
+            ) {
+                showMessage("Complete todos los autocontroles disponibles.", true);
+                return;
+            }
+
+            if (Object.keys(verificaciones).length !== catalog.verificaciones.length) {
+                showMessage("Complete todas las verificaciones del sector.", true);
+                return;
+            }
+
+            const payload = {
+                fecha: $("fecha").value,
+                turno: $("turno").value,
+                auditor: role === "auditor"
+                    ? currentUser.nombre
+                    : $("auditor").value,
+                sector_id: sectorSelect.value === "ARMADO" ? 1 : 2,
+                sector_nombre: sectorSelect.value,
+                supervisor: $("supervisor").value,
+                autocontroles,
+                maquinas_auditadas: maquinas,
+                verificaciones,
+                hubo_observaciones: $("hubo_observaciones").value,
+                numeros_nc: $("numeros_nc").value,
+                numeros_inc: $("numeros_inc").value,
+                formato_a4: $("formato_a4").value === "true",
+                fotos: [],
+                conclusion: $("conclusion").value
+            };
+
+            try {
+                $("saveButton").disabled = true;
+
+                const response = await apiFetch(API + "/shift-closures/", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        result.detail || "No se pudo guardar el cierre."
+                    );
+                }
+
+                showMessage(
+                    "Cierre guardado correctamente. Número de informe: " +
+                    result.numero_informe,
+                    false
+                );
+
+                form.reset();
+
+            } catch (error) {
+                showMessage(error.message, true);
+
+            } finally {
+                $("saveButton").disabled = !catalog;
+            }
+        });
+
+        loadBaseCatalog();
+    </script>
+</body>
+</html>

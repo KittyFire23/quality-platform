@@ -1,13 +1,142 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quality Platform</title>
-    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <h1>Quality Platform</h1>
-    <p>Sistema de gestión de auditorías e inspecciones de calidad.</p>
+    <div class="app">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">Q</div>
+                <div>
+                    <strong>QUALITY</strong>
+                    <span>PLATFORM</span>
+                </div>
+            </div>
+
+            <nav>
+                <p class="nav-label">GENERAL</p>
+                <button class="nav-item active" type="button">
+                    <span>⌂</span> Inicio
+                </button>
+
+                <p class="nav-label">AUDITORÍAS</p>
+                <button class="nav-item" type="button">
+                    <span>▤</span> Auditorías de proceso
+                </button>
+                <button class="nav-item" type="button"
+                    onclick="location.href='/ui/cierre-turno.html'">
+                    <span>◷</span> Cierre por turno
+                </button>
+
+                <p class="nav-label">GESTIÓN</p>
+                <button class="nav-item" type="button">
+                    <span>▦</span> Informes
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                Sistema de gestión de calidad
+            </div>
+        </aside>
+
+        <main class="main">
+            <header class="topbar">
+                <span>Panel de control</span>
+
+                <div style="display:flex;align-items:center;gap:15px;flex-wrap:wrap;">
+                    <span id="userInfo" style="font-size:13px;color:#536174;"></span>
+
+                    <span class="status">
+                        <i></i> Sistema conectado
+                    </span>
+
+                    <button type="button" onclick="logout()"
+                        style="border:1px solid #d8dee8;background:white;padding:8px 12px;border-radius:6px;cursor:pointer;color:#536174;">
+                        Cerrar sesión
+                    </button>
+                </div>
+            </header>
+
+            <section class="content">
+                <div class="welcome">
+                    <div>
+                        <p class="eyebrow">QUALITY MANAGEMENT</p>
+                        <h1>Panel de control</h1>
+                        <p>Gestión de auditorías e inspecciones de calidad.</p>
+                    </div>
+                </div>
+
+                <h2>Módulos del sistema</h2>
+
+                <div class="modules">
+                    <article class="module-card">
+                        <div class="module-icon blue">▤</div>
+                        <h3>Auditorías de proceso</h3>
+                        <p>Gestión de auditorías individuales de procesos y máquinas.</p>
+                        <span class="module-status">Módulo existente</span>
+                    </article>
+
+                    <article class="module-card featured">
+                        <div class="module-icon green">◷</div>
+                        <h3>Cierre de auditoría por turno</h3>
+                        <p>Registro de auditorías de Armado e Inyección al cierre de cada turno.</p>
+                        <button type="button" class="primary-button"
+                            onclick="location.href='/ui/cierre-turno.html'">
+                            Ingresar al módulo
+                        </button>
+                    </article>
+
+                    <article class="module-card">
+                        <div class="module-icon purple">▦</div>
+                        <h3>Informes</h3>
+                        <p>Consulta de registros e informes de calidad.</p>
+                        <span class="module-status">En desarrollo</span>
+                    </article>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Comprobar que exista una sesión iniciada.
+        const token = sessionStorage.getItem("access_token");
+        const userData = sessionStorage.getItem("current_user");
+
+        if (!token || !userData) {
+            window.location.replace("/ui/login.html");
+        }
+
+        let currentUser = null;
+
+        try {
+            currentUser = JSON.parse(userData);
+
+            if (!currentUser) {
+                throw new Error("Sesión inválida");
+            }
+
+            const nombre = currentUser.nombre || currentUser.email || "Usuario";
+            const rol = currentUser.rol || "Sin rol";
+
+            document.getElementById("userInfo").textContent =
+                nombre + " | " + rol;
+
+        } catch (error) {
+            sessionStorage.removeItem("access_token");
+            sessionStorage.removeItem("current_user");
+            window.location.replace("/ui/login.html");
+        }
+
+        function logout() {
+            sessionStorage.removeItem("access_token");
+            sessionStorage.removeItem("current_user");
+            window.location.replace("/ui/login.html");
+        }
+    </script>
 </body>
 </html>

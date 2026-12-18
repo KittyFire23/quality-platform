@@ -1,0 +1,830 @@
+diff --git a/app/__pycache__/__init__.cpython-314.pyc b/app/__pycache__/__init__.cpython-314.pyc
+index 3e4b4199f10e447ad1e71bd0c5c69e9d6430dc08..146fc2970f13459fe871343ae063a31414845b91 100644
+GIT binary patch
+delta 20
+ZcmeBY>}TZB=HumJ0D`DurR<43%>X251NQ&`
+
+delta 20
+acmeBY>}TZB=HumJ0D|j3Ze~s7X$Al;fCaAr
+
+diff --git a/app/__pycache__/main.cpython-314.pyc b/app/__pycache__/main.cpython-314.pyc
+index 0c5edc25084636ac6b0e068dd95e31ec3b60e4c2..b8be2ac942e3544cab0b6b21e00b254e9824e9d7 100644
+GIT binary patch
+delta 940
+zcma)(&ubGw6vyAp?#|M5v)$|_+1PZOh}OE4rj({s5L!wPCLmVk(1SLXw2e}Prfjw#
+zMQp``)q@ZQ!GlNt0S_Jo^>3*3U<gD{)$7(4ygIW<e^7gHVc+|{d7pXj&CDO;v#Ag1
+z(FpKw(;RsCfz<UBdQ>007Q@A^g5*asa1SUhb{C}j+R(66v<h)Q9xlqoL?P)XGf+Yo
+zfhv?xbpne*0KQ$aZ;#eL4NAiO3>`Dj;3f~-#A#cK&>m{!5RFVo?R8%Bd{Uz^YW^3g
+zQ;WvWl5^*_H)w(;&!Xp&CbenmA99Qt*j0M@$YX30yW?r0P9LzXsgp+?)o(+-1NeP3
+za|zrmTgAP|WiRkAV?!M&uP?9owI-Pso>irnPJ#2aI5%4m5a=>@EH{v_MgqVJVTSC?
+z$~-CV@8EJsQJC+v1DNl;3&7C`BZxOeO>4RAmlw;m%ED50_5R9(b+5AQ;-<V<t+Kmv
+zcEI7KX8B)Bg*8Rz{<r?So4c9OQ{7+7kKHT><^*{%V{FG9KA}9DXK%R<%PVi#9TH_-
+z<b6I?UR%qx51aF<>wcxyjJCstF!Y)|f>^406>h|Yp2EH>7i7YVv5zE6#Drd!{UFYb
+z2`<HvYp=KsB!o~4(tB{d1v4#}3hi`gXZB!x53aW0%02;AZ$$bUnsum1D&CR;jZLak
+zNMldb3@fQwuD-ODh&D7p@;5NQg4vK`jqZ3OVs7^aDj@3+WP}5qKgV<Xsl9DI>)Xc?
+iA_o#+JrF9;j&kW;lsHZ%&m^5)WFIF}zs1h*>iz;^u(U$}
+
+delta 906
+zcma)&&1(}u7{=e(PqLeA)BVV%`7qXk>9!=nTB#zXw1tw0NSLD<OVlV8v0<}4DKyf9
+zxrVuT@E`E(S$g%j(t}GR(1Ix5Vl8-eCW#nI3LV(@eRh7&%rm?n^*>Q<UW+I|*V^9K
+zXWzxP7DsFC?Da{$6e=p7l7R<+g_2qfx9juMT*)Z%o|%CPng%Rl3Cl|yI}G4i6|0<U
+zf6DT#9rqhaq3kaG9XLj7MZ*&~nnze!;s^Wm&hgGDp2YgOoH{nJdD?k*Y`lpr96N0-
+z7e=2r(AZu?Llw7SacJ=3^sxmJ=NxgWuQoX6QUa%Ez`5{~c^uS{H>wS9wOpc7a<_N9
+zn){yYb3gbFDv*m}mK^b$_BCp4XtXrpFl_mD&R6rkkS7%(O>$yrR_`MW_h}!j0-_nH
+z6MkIvst>D;+UAb?+!aYvHp!t7N~Eak2K^clTG*wDcej1j@dbxy;;Weq-Cbt*U#98D
+zuK4PLFD$q=-M`}`$p`VRK2fdL^N+UO8Z9rLY&~@)vMf&tGPRIf(muH-XCxNoW@vJH
+zjg5s(sj)?Ck4Fe~A=!nSU0CnJN*89kaJjEn`*r<DiUdk32pcCNFLO=4r;u;*%B})P
+z_yYQ8&;vmaR4Y)7R<b7pGEP81TyK<{focbe)k>eijX;eBirGq?!N;6`d5!>1d}F`1
+uTgG1M7l%;cHxHcFW2z^?kR=b0#o!!+F$U-U!}I~N8NAA1{Ftf!;Qs>Dfw+1A
+
+diff --git a/app/audits/routes.py b/app/audits/routes.py
+index e69de29..7519f94 100644
+--- a/app/audits/routes.py
++++ b/app/audits/routes.py
+@@ -0,0 +1,85 @@
++from fastapi import APIRouter, HTTPException
++from database.connection import SessionLocal
++
++from app.models.audit import Audit
++from app.schemas.audit_schema import AuditCreate
++
++from datetime import datetime
++
++router = APIRouter()
++
++
++@router.get("/")
++def get_audits():
++
++    db = SessionLocal()
++
++    try:
++        audits = db.query(Audit).order_by(Audit.id.desc()).all()
++        return audits
++
++    finally:
++        db.close()
++
++
++@router.post("/")
++def create_audit(audit: AuditCreate):
++
++    db = SessionLocal()
++
++    try:
++        new_audit = Audit(
++            fecha=datetime.strptime(
++                audit.fecha, "%Y-%m-%d"
++            ).date(),
++
++            turno=audit.turno,
++            template_id=audit.template_id,
++            sector_id=audit.sector_id,
++            process_id=audit.process_id,
++            auditor_id=audit.auditor_id,
++            supervisor_id=audit.supervisor_id,
++            autocontrol_id=audit.autocontrol_id,
++            maquinas_auditadas=audit.maquinas_auditadas,
++            numero_control=audit.numero_control
++        )
++
++        db.add(new_audit)
++        db.commit()
++        db.refresh(new_audit)
++
++        return {
++            "id": new_audit.id,
++            "mensaje": "Auditoría creada correctamente"
++        }
++
++    except Exception:
++        db.rollback()
++        raise
++
++    finally:
++        db.close()
++
++
++@router.get("/{audit_id}/detail")
++def get_audit_detail(audit_id: int):
++
++    db = SessionLocal()
++
++    try:
++        audit = (
++            db.query(Audit)
++            .filter(Audit.id == audit_id)
++            .first()
++        )
++
++        if not audit:
++            raise HTTPException(
++                status_code=404,
++                detail="Auditoría no encontrada"
++            )
++
++        return audit
++
++    finally:
++        db.close()
+\ No newline at end of file
+diff --git a/app/core/__pycache__/__init__.cpython-314.pyc b/app/core/__pycache__/__init__.cpython-314.pyc
+index bb3758dc294d6efb2ad7d6d22ce2c0f4db22c4d9..3365db7c74bc3db98dcdf8ca73721abd3d753cc4 100644
+GIT binary patch
+delta 20
+acmbQjIE9f%n~#@^0SKasm9i)DbN~P)D+C4r
+
+delta 20
+acmbQjIE9f%n~#@^0SLVQ-^`lG(*Xc0k_9*b
+
+diff --git a/app/core/__pycache__/config.cpython-314.pyc b/app/core/__pycache__/config.cpython-314.pyc
+index 9f5b1fe600b80c041fe5188762c71dda3eb921ef..2faec0a44a432dbfbf42f5202351a03f5a8d3375 100644
+GIT binary patch
+delta 21
+bcmZ3-w2p~Kn~#@^0SKasm9jVTC@}&6EgS>)
+
+delta 21
+bcmZ3-w2p~Kn~#@^0SJ0@Zf9-eQDOuDF$@Hn
+
+diff --git a/app/main.py b/app/main.py
+index c6b45e5..190e625 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -1,19 +1,25 @@
+ from fastapi import FastAPI
++
+ from app.modules.users.routes import router as users_router
+ from app.modules.processes.routes import router as processes_router
+ from app.modules.sectors.routes import router as sectors_router
+-from app.core.config import DATABASE_URL
+-from database.connection import engine
+ from app.modules.employees.routes import router as employees_router
+ from app.modules.machines.routes import router as machines_router
+ from app.modules.templates.routes import router as templates_router
+ from app.modules.questions.routes import router as questions_router
+ 
++from app.audits.routes import router as audits_router
++
++from app.core.config import DATABASE_URL
++from database.connection import engine
++
++
+ app = FastAPI(
+     title="Quality Platform",
+     version="1.0.0"
+ )
+ 
++
+ app.include_router(
+     users_router,
+     prefix="/users",
+@@ -25,39 +31,60 @@ app.include_router(
+     prefix="/processes",
+     tags=["Processes"]
+ )
++
+ app.include_router(
+     sectors_router,
+     prefix="/sectors",
+     tags=["Sectors"]
+ )
++
+ app.include_router(
+     employees_router,
+     prefix="/employees",
+     tags=["Employees"]
+ )
++
+ app.include_router(
+     machines_router,
+     prefix="/machines",
+     tags=["Machines"]
+ )
++
+ app.include_router(
+     templates_router,
+     prefix="/templates",
+     tags=["Templates"]
+ )
++
+ app.include_router(
+     questions_router,
+     prefix="/questions",
+     tags=["Questions"]
+ )
++
++app.include_router(
++    audits_router,
++    prefix="/audits",
++    tags=["Audits"]
++)
++
++
+ @app.get("/")
+ def root():
+-    return {"message": "Quality Platform API"}
++    return {
++        "message": "Quality Platform API"
++    }
++
+ 
+ @app.get("/database")
+ def database():
+-    return {"database_url": DATABASE_URL}
++    return {
++        "database_configured": bool(DATABASE_URL)
++    }
++
+ 
+ @app.get("/connection")
+ def connection():
+-    return {"status": "Connection object created"}
+\ No newline at end of file
++    return {
++        "status": "Connection object created"
++    }
+\ No newline at end of file
+diff --git a/app/models/__pycache__/__init__.cpython-314.pyc b/app/models/__pycache__/__init__.cpython-314.pyc
+index c396fd4b1849c4885ae5c222fd99af69d60e437c..6a28e21bd1b3818ecdf5432e38f5640eaae41bee 100644
+GIT binary patch
+delta 20
+acmbQnIE|4<n~#@^0SKasm9i)DbO8V*c?1jq
+
+delta 20
+acmbQnIE|4<n~#@^0SHPNZ)Hv7=>h;J9t3Ov
+
+diff --git a/app/models/__pycache__/employee.cpython-314.pyc b/app/models/__pycache__/employee.cpython-314.pyc
+index ae28f5aed34c6f7213b67763cb2a8d10da0d2134..1bfd9cc638ee37514936db8fb4df34527eb2d5d0 100644
+GIT binary patch
+delta 21
+bcmcc1c9)Gun~#@^0SKasm9jVT1Tq5vHEaZq
+
+delta 21
+bcmcc1c9)Gun~#@^0SF!^+|Js_6UYnzJ%9zg
+
+diff --git a/app/models/__pycache__/machine.cpython-314.pyc b/app/models/__pycache__/machine.cpython-314.pyc
+index 3773f21548f0ce07b63e122c358c96729888defe..1b93816d7fa140f113b701fa70a73113357f38cd 100644
+GIT binary patch
+delta 21
+bcmZ3?wwR4an~#@^0SKasm9jVTh%*BKE9e8@
+
+delta 21
+bcmZ3?wwR4an~#@^0SGFSZ)a`f5oZPfFu??;
+
+diff --git a/app/models/__pycache__/process.cpython-314.pyc b/app/models/__pycache__/process.cpython-314.pyc
+index bb3faa222b566ce526a9d5ef9f5ef05a587311f9..d00b2f2583b73ec5e883ba8834884acd12db81ec 100644
+GIT binary patch
+delta 162
+zcmdnZ_LhxTn~#@^0SM-+sAjiL<Xy%%ZQ_<%xmZ?3hFG>BrXY56CXg%xLkVvXM+sjL
+zr!s>k*JNu(Zyrs?B3_{QN(Mho{>j~pRa~6KsmUezMe&&_lUbNj7=0&aGC2t}xZM;G
+zn^3+&<cfe^i)WF{<n>HGqB1~zMY2HR7Kcr4eoARhs$G%7WC3Owes)Ivj+Ac<K&l9&
+F2mla<Cg=bF
+
+delta 135
+zcmaFMwwsMtn~#@^0SFvDZfAu}<Xy(tG;vEUR}gy%ZxDwvgC^%>e@1WCl?;BGe3O?k
+zR!!DsN@jGN+|T61(&APmJ^3M%kApN&caaQ`xW!?Uo1apelWJEa59Bfeaj_JT_`uA_
+d$atT@{4#_2T?U0OY;26$9Vy=!fK(AkF90v#AsGMw
+
+diff --git a/app/models/__pycache__/question.cpython-314.pyc b/app/models/__pycache__/question.cpython-314.pyc
+index 223bb76b94d644782a9cda30a01781c52fd87693..91f652394848cdcb34660acde1d1e3e5d9afea6d 100644
+GIT binary patch
+delta 21
+acmeBR?_lTA=HumJ0D`DurR<G7HOv4gpac;B
+
+delta 21
+acmeBR?_lTA=HumJ00N)(+gTfVYM22n4Ft~s
+
+diff --git a/app/models/__pycache__/sector.cpython-314.pyc b/app/models/__pycache__/sector.cpython-314.pyc
+index aea5e1c023c654ea9a2bcca1314865a0a883b24f..4ab30b5c6eeef267426c6e688fc14a349fc35cbe 100644
+GIT binary patch
+delta 21
+acmZo*YhdHi=HumJ0D`DurR<G7Uzh+WDFk)^
+
+delta 21
+bcmZo*YhdHi=HumJ0D_9Z+gTfVzAym*EPMqj
+
+diff --git a/app/models/__pycache__/template.cpython-314.pyc b/app/models/__pycache__/template.cpython-314.pyc
+index 8ba16795e43ad96b8d65e1185449cd8b077cb6ba..7e6abe7283f75cc16691d7e35f29593681a0de87 100644
+GIT binary patch
+delta 21
+bcmdnQwuy~Ln~#@^0SKasm9jVTs4)WoE?xu;
+
+delta 21
+bcmdnQwuy~Ln~#@^0SLZS-Ok#`qs9yXH?Rd}
+
+diff --git a/app/models/__pycache__/user.cpython-314.pyc b/app/models/__pycache__/user.cpython-314.pyc
+index 3c56e57f36acc1b266e41fdb8ca91ae977adc3e5..4c0afca5ed05e85d7fdeafaa664f37f5bff87c55 100644
+GIT binary patch
+delta 21
+bcmZ3%v4Vp~n~#@^0SKasm9jVT$gltaEe8Yi
+
+delta 21
+bcmZ3%v4Vp~n~#@^0SH)}Zf9-ekzoM<El~s|
+
+diff --git a/app/models/audit.py b/app/models/audit.py
+index e69de29..54913fb 100644
+--- a/app/models/audit.py
++++ b/app/models/audit.py
+@@ -0,0 +1,32 @@
++from sqlalchemy import Column, Integer, String, Date, Time
++from app.models.user import Base
++
++
++class Audit(Base):
++
++    __tablename__ = "audits"
++
++    id = Column(Integer, primary_key=True, index=True)
++
++    fecha = Column(Date, nullable=False)
++
++    hora_inicio = Column(Time, nullable=True)
++    hora_fin = Column(Time, nullable=True)
++
++    template_id = Column(Integer, nullable=False)
++
++    sector_id = Column(Integer, nullable=False)
++
++    process_id = Column(Integer, nullable=False)
++
++    auditor_id = Column(Integer, nullable=False)
++
++    supervisor_id = Column(Integer, nullable=False)
++
++    autocontrol_id = Column(Integer, nullable=False)
++
++    numero_control = Column(String(50), nullable=True)
++
++    maquinas_auditadas = Column(String(255), nullable=True)
++
++    turno = Column(Integer, nullable=False)
+\ No newline at end of file
+diff --git a/app/models/process.py b/app/models/process.py
+index 92f7054..59ad51a 100644
+--- a/app/models/process.py
++++ b/app/models/process.py
+@@ -8,4 +8,5 @@ class Process(Base):
+     id = Column(Integer, primary_key=True, index=True)
+     nombre = Column(String(100), nullable=False, unique=True)
+     descripcion = Column(String(255))
+-    activo = Column(Boolean, default=True)
+\ No newline at end of file
++    activo = Column(Boolean, default=True)
++    sector_id = Column(Integer, nullable=True)
+\ No newline at end of file
+diff --git a/app/modules/employees/__pycache__/routes.cpython-314.pyc b/app/modules/employees/__pycache__/routes.cpython-314.pyc
+index add50d14593184d3b0c42ab726369d3db57b8b2e..20eda7bf2f0f2465fccf179f7539692a07be8891 100644
+GIT binary patch
+delta 21
+bcmey&_nD7Jn~#@^0SKasm9jVTq_YD6Iy?mA
+
+delta 21
+bcmey&_nD7Jn~#@^0SLm9Zf9-eNoNNDJ@y5M
+
+diff --git a/app/modules/machines/__pycache__/routes.cpython-314.pyc b/app/modules/machines/__pycache__/routes.cpython-314.pyc
+index 5d22a87d757deeceeb42963a0837f6038eb13625..0b250bbf82aae2912978f8dc58a5f84ce05fb1d0 100644
+GIT binary patch
+literal 2620
+zcmbtW&2JM&6o30=ufKw0$8pGqO-cx{QrRga0*RJFQmRA+WDNBwU~TLTG1y*rcGH&j
+zV$@1?M5-oIrBDf}szg;GRVv4x!#_|rNVZl*qH25K=8&kR^wKxGUONOA4jpM{-n@^Q
+zw{Pe7n;q@&I04&RLkF&&5CDFo6RYtJVe2jmCAb6$W(KAijR{kkonfarjWc9!hMyKR
+z!I1eG+q7M?hv6bK2;+?<H1VPs_gf3M#)L4=n6rc{VGlw=3_{MEW14YJj0?8>Eon!b
+z1EZWYsu|->*!Dxj{fIh87~OF)K9f)uHJRYVeO^}8tWr3wq@^6r?PsL)Lbf2^VRTPJ
+zoFcNM$vP7|o2I!n@&guS4xg<d>`IV?OYG540WzrThjYvVlVE1iVzwBA8L*FNjP5KF
+zC5^kLvKicv%N8^oZ1W1qOPWeoe?<>T#bPY4WEOL>8q1p*sWC#6R-?shx;vGU3I#>O
+zyizH$2V-3LsI;IZ_zSuj|0eBjoi~OpRD+Q_6=<X0M(*@2N-%4^Q}g>2nLbD|aq6?H
+z&GMGQ`ciSbrD=^VuejLKT2cazP6Jr+MK%fYep<C8`;xVcvuUkjj>+9?v2o9{9(1-N
+zpN{9PRwnVzHnxVU$R#;1yvr}LQCMW(o&YHF2`0(Meb2`vSk$-KC&8h<%{wG`)VHZq
+zj6ci1a|FNvA>6ab;};1$zngW=!>}K{!iHxS_Q8dhcxT}lHvm~CB3#hfY(}>g7V|Pu
+z2t6FSO-gIo_mzl?(C@7a?=8yY8bL-t(|k6E;2~W&F`Y$)WMq<>yGG~<)Hx}aBeX2K
+zkj^Qp91%=6HZw<P{<>%#Y29u~bmifF*a)qg?!GK*Da%F%P({n8{)Al#es=_Jgi4cj
+z-Y@uTUf-IyD&7iicn7QAk&1WZ``{0uJE0%PE0H%hyeG=SLs#Hu*I=z{@7n3r)3<}w
+z!NZlo!*@Tb44&NRnk=7s=<iuOzIy!j!SABqL^u4eRs9nc|HOv>NLk$ULI2R!9?|RE
+z>_BP7UUxxfVCC}KmDMXXZ_mwxUq`=+*1Y{UFIPijmC#sIx8)E#9h+{9*`(3+Zg9B1
+z5SPTyoqs<LqT<O8%~LgmFSR`Bo*ISqo?}zP{5?O5^1We!_M^V3H@N@HJA@XG^wZ9U
+zU4$VNA|}@u^)@KP=nhbW#UnkGN3gqf#u$hfjnD81UCrQ;FOfn1i$`XgERuwHlRYr9
+z(NIg*+0_zogt8?z<Oe41Fy)<nlC^Lfrd&mj?XK2B2HM-O!p;>C%WPZBvZ!y9HDZ}<
+zmv@ZAy<Wg06s7xMw#gbc$Y8nqA^cLjE`Wtt1KTg$!}5&q5!L{ufj|S4t!V??2C7?H
+zgl`7PAg$!{SxvVSd7jAXf*HCO3#>a%eVCSu8eW>ZNR(V|PD)>maOUyqr4Fuw{6Q1E
+z^y4G2O;~rNjl0w`l3_Fs;iG<w-40*}1phDH12umyg=Q@nss<yKU}Rh1g3hw5?xb+C
+zE!oN+-xvF8qVo&Kl4IFL1?Q4;<=A~OT(^Ozb7gcbx*DyyyH>7NyGJVBBQ<x=&CzP_
+zSfzKYZs(uD<&$j}xC7h33LSJE*OF`5QxiRP0Tut48yfh1s`g-}%O{Uc24FofFnNeu
+zKg3N=!1{!5%FacYvk{MOpO;ikDrO0Nb={wlG-*y!<!D+d6l7#orC@TZ4=?#BUh;BI
+zjW(#xB-mbRP}2)?UTRuW=A6*GR<{{{0z~JKB@J@a`J$p~Mmg_*0aLTy;_K#5#BmbC
+zIC{&g=di1D48!~Z0}tTU2Qd5q#(#DAZuFIGST<JttoM3vdFqq!pDg}CY;nML)~QrK
+ZL~VW7`^x7xn9gk$X@MGjkEvvA`7iVM!NC9k
+
+delta 970
+zcmZuv&rcIU6n;D1?vJwVwgoLMNn3;nrI9M}f*4{=M3HE)Dkqa>Z7Wpzi`lJ0JkTa4
+zlz4!$2Rv{#@#@*X!K6Y$vua`@M@_br#CUUNY1M<1>^I-MnfK<~@6G$ZAI_1e%jp0z
+z9O+L_<2HbAbkQATZH@Mu`bgTw`Jnzf>gRos5PXnxU+(N`QbHVph@<{FK9TCgtVtwD
+zOSC@{sK6t}iW2B%mS6#N7rLT<;Dm`1v%t9FAu6MBD5IGOKnW#a0nH2Dw7+wLA#ukJ
+z?_(tWBHy=u7tKWhL<o}15*i{HvRD=(HUnkT23IKOGq`AQN=nN<D@J(Cl4^#1rJTWQ
+z*iN}k$>lKh0{2jm2+-v8V?)R*sikZoqZ)jd(ccP(!^TwXc@Z!7t0g6sQDZA*C70FK
+zE|hYL_N0jOF}=ow*B3KdvYUr{Nh0+{T_R9{Bk|0uVCDK(*|W8}xw^;i%i%+LxFHYk
+z%jYY%T5jkMx1GGiwIsr7H%$?op6!v{vHDn3>f2u2Ez}EtNSkLxN6SGDwrGk8yq)`X
+z43w+%58uV&!>k@;Zp>p3Sz?YrgfTd(RMAx0opabr(2$ZzrBEnpik3+xv5$lT<Ws5k
+z3j72&gIW~!?pRYB^bqF{2&BM&o6P7BICGM`5H^A=Zw*HY7l~hLGMoO#ae7BYuo`1^
+z<g^cg9U)*n(TMF-wyehm|GK5qmBJaSvEwcdkqUmQbj4EIG55&pZ}xb%rZ=aX^4UXq
+zuptkg*loS2GG{u#&Tq_AXKGUitgp#(8?)8fmvfZduHLS_IA8}%4(wtrx;4Hz-ejfP
+z@}Vo-aD|(G*1a7)^o};XqbAQv$OP7oa6h?Lzb2}a)G3246;;jB^cJkGQ*(u@`C_`9
+z%S_`@a*DdH-Xmbz7>4<xe-}fST1aBJwhfTSq|6Kg5;g{^1GW46jOPRq=jo>Rm@=#I
+EZ}CRnasU7T
+
+diff --git a/app/modules/machines/routes.py b/app/modules/machines/routes.py
+index 6e049b1..1649da9 100644
+--- a/app/modules/machines/routes.py
++++ b/app/modules/machines/routes.py
+@@ -1,3 +1,4 @@
++
+ from fastapi import APIRouter
+ from database.connection import SessionLocal
+ from app.models.machine import Machine
+@@ -7,36 +8,54 @@ router = APIRouter()
+ 
+ 
+ @router.get("/")
+-def get_machines():
++def get_machines(process_id: int = None):
+     db = SessionLocal()
+ 
+-    machines = db.query(Machine).all()
++    try:
++        query = db.query(Machine).filter(Machine.activo == True)
+ 
+-    return [
+-        {
+-            "id": machine.id,
+-            "numero": machine.numero,
+-            "activo": machine.activo
+-        }
+-        for machine in machines
+-    ]
++        if process_id is not None:
++            query = query.filter(Machine.process_id == process_id)
++
++        machines = query.order_by(Machine.numero).all()
++
++        return [
++            {
++                "id": machine.id,
++                "numero": machine.numero,
++                "process_id": machine.process_id,
++                "activo": machine.activo
++            }
++            for machine in machines
++        ]
++
++    finally:
++        db.close()
+ 
+ 
+ @router.post("/")
+ def create_machine(machine: MachineCreate):
+     db = SessionLocal()
+ 
+-    new_machine = Machine(
+-    numero=machine.numero,
+-    process_id=machine.process_id
+-)
++    try:
++        new_machine = Machine(
++            numero=machine.numero,
++            process_id=machine.process_id
++        )
++
++        db.add(new_machine)
++        db.commit()
++        db.refresh(new_machine)
++
++        return {
++            "id": new_machine.id,
++            "numero": new_machine.numero,
++            "process_id": new_machine.process_id
++        }
+ 
+-    db.add(new_machine)
+-    db.commit()
+-    db.refresh(new_machine)
++    except Exception:
++        db.rollback()
++        raise
+ 
+-    return {
+-    "id": new_machine.id,
+-    "numero": new_machine.numero,
+-    "process_id": new_machine.process_id
+-}
+\ No newline at end of file
++    finally:
++        db.close()
+diff --git a/app/modules/processes/__pycache__/routes.cpython-314.pyc b/app/modules/processes/__pycache__/routes.cpython-314.pyc
+index 5a656c9e055902fed276ad9a5a22e33b31f72b53..ae08e6e869183d69e8f20a6faa7f2aa886e80efd 100644
+GIT binary patch
+literal 2857
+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
+MA<CA=grlqe3)f=y8~^|S
+
+literal 1822
+zcmZux&ube;6n?Y2TCHr!k!7Wdtu~SyC$5rK>cPc@ghCo{ExQfMhU(-*tfh6VM%rD^
+zt{O}r$RuEe9AZPkJ>*=-wf~86z+!`;rMaXhDGHR{`es%uE3O~x%=<MnZ{K|1Tp5du
+z0LtT~*FXIt0{q1cU(n{#`wgci+y#~7VUai_#dIMrEQ*fEbulk32AlxbrM$ctbb=|k
+zL#AP_zlEdRQ3?}%V`x$XbHp=MIdPmlg4v0ow7xo&9ZZ0#B%l@@oDfz+7a%k8mgQ!M
+z8@gV|t7gN|DH`G1x@}iY<9oBL)zA(Ws98qWOX5cQ>J6%Ej_#6NdHCE>G*}yYf8)@E
+zm42}>DAj@@6#PaFtz40O!~elT(DxkAe(@G5k|_KrG=wZPgoUpFEJ1~$P*9F@eN83k
+z=a=Styjc~{AO6tCELBAR*#G@G>87we4-kU$c%~&>z%j+ODr6*As8(FrFzc&ScSkF_
+zU8Ys5j4gC!t?X2PHZuxkzvu=w8amyi0j7&utwvdCl=Y3WVrT@1jOYrLRX1dLUDs_l
+z*jH`Vx^z12Uduf&>3!SM@LF;k4XsvnHovfHnzLrodQP*fT-~fRY8V`BlB4W;?X0!w
+zM(*iOX%L`s+%$xrZR5~{H=(o7&NsjPBO2RNc9j>2gXr{O^x}T>;z4w_neWEn+;s1Z
+z5|+DTsI|W9j6!65XLj%M?&WqkzH@KS*frYW$zSIWliB@bcHrxU0-=#^7}s>!>JBIY
+z`QLYds?ECb`_=1TN@WHZA2b5$985F3tRmbMzJ3BwLEp!4i>wostYE~G96>Y-Z`m3e
+zV}pzXLRV%D(Hxs?`YC0Ua>J#PW*DY}_$`&_IdmoQvstVO|3H+;T{gV<flobj1FwrI
+zOxVu6E(JF|735@v#knBdC0{?D(aUx@Au7zX`cW*QNDAyqPDoMk>5&4=V6ZtMK1Fz(
+zf$4+{@4%^X3e-6@PN|wx<CMB{BKBU&2tzRb5Y>I~bJQOvA^s~!nzC81R~<J<^);&7
+z>zoi7(YwSbR_~4)`U4-WoB)^7Y40Y-%KR1bgEWQdQ~22%I1GUNCN|kV^U?E1Pan18
+z$;0^Ueth<QK%9`9%bgJj1h*Hq7Ft(dNr|>3Z|Ar2PnMaow6)ZF_)1E4WC%rC_n#Y2
+zjkXfqxpEkr*^kY%m9sk!4-?t_M79%@7?`DiOegWwo0*6kT+?hvv#OM#z@4aQj<%}V
+zdbVsDhK{d+X?Slz40)PGp6WGZrN?#eVVGh8yS%Q~wLzrh*_1ttuFSbiT@i`Q>FY|C
+zX*;|DFM${0bx679y#wFS&u|?hfqe^yjz|bOf=`a%^CP%)1ap6eV$YII8UI#Lwx_nH
+oS~ni2x<Z7=JrRWQ4%0em7E5j=TelC$_<I2<!h*4POyfuX2O;cPQ2+n{
+
+diff --git a/app/modules/processes/routes.py b/app/modules/processes/routes.py
+index 64423ba..825ea5a 100644
+--- a/app/modules/processes/routes.py
++++ b/app/modules/processes/routes.py
+@@ -1,3 +1,6 @@
++
++from typing import Optional
++
+ from fastapi import APIRouter
+ from database.connection import SessionLocal
+ from app.models.process import Process
+@@ -7,37 +10,57 @@ router = APIRouter()
+ 
+ 
+ @router.get("/")
+-def get_processes():
++def get_processes(sector_id: Optional[int] = None):
+     db = SessionLocal()
+ 
+-    processes = db.query(Process).all()
++    try:
++        query = db.query(Process).filter(Process.activo == True)
+ 
+-    return [
+-        {
+-            "id": process.id,
+-            "nombre": process.nombre,
+-            "descripcion": process.descripcion,
+-            "activo": process.activo
+-        }
+-        for process in processes
+-    ]
++        if sector_id is not None:
++            query = query.filter(Process.sector_id == sector_id)
++
++        processes = query.order_by(Process.nombre).all()
++
++        return [
++            {
++                "id": process.id,
++                "nombre": process.nombre,
++                "descripcion": process.descripcion,
++                "sector_id": process.sector_id,
++                "activo": process.activo
++            }
++            for process in processes
++        ]
++
++    finally:
++        db.close()
+ 
+ 
+ @router.post("/")
+ def create_process(process: ProcessCreate):
+     db = SessionLocal()
+ 
+-    new_process = Process(
+-        nombre=process.nombre,
+-        descripcion=process.descripcion
+-    )
++    try:
++        new_process = Process(
++            nombre=process.nombre,
++            descripcion=process.descripcion,
++            sector_id=process.sector_id
++        )
++
++        db.add(new_process)
++        db.commit()
++        db.refresh(new_process)
++
++        return {
++            "id": new_process.id,
++            "nombre": new_process.nombre,
++            "descripcion": new_process.descripcion,
++            "sector_id": new_process.sector_id
++        }
+ 
+-    db.add(new_process)
+-    db.commit()
+-    db.refresh(new_process)
++    except Exception:
++        db.rollback()
++        raise
+ 
+-    return {
+-        "id": new_process.id,
+-        "nombre": new_process.nombre,
+-        "descripcion": new_process.descripcion
+-    }
+\ No newline at end of file
++    finally:
++        db.close()
+diff --git a/app/modules/questions/__pycache__/routes.cpython-314.pyc b/app/modules/questions/__pycache__/routes.cpython-314.pyc
+index 445464eb7a515e9f6f58609c745ea2348f2d3565..46b182bee6d2a1dd8fc3a410ac4384d68b9bc72c 100644
+GIT binary patch
+delta 21
+bcmZ3;zmT6tn~#@^0SKasm9jVTOl1cEE$#$x
+
+delta 21
+bcmZ3;zmT6tn~#@^0SJya-Ok#`GnE|xHV_4*
+
+diff --git a/app/modules/sectors/__pycache__/routes.cpython-314.pyc b/app/modules/sectors/__pycache__/routes.cpython-314.pyc
+index 1fcdcaa443c6bd285aeb9d97faff1f9a8b710e57..2b976e25f67a2b31d0ca4cf1df6584d7c640a3f9 100644
+GIT binary patch
+delta 21
+acmeC??dIjt=HumJ0D`DurR<G7^=tqt1q3Mo
+
+delta 21
+acmeC??dIjt=HumJ00M)c+gTfV>e&D+9|V>F
+
+diff --git a/app/modules/templates/__pycache__/routes.cpython-314.pyc b/app/modules/templates/__pycache__/routes.cpython-314.pyc
+index 47fd561efc23930f0c26642eedd3960cd3bfe833..173447196bfab9c7079af5682a664c44a000dab0 100644
+GIT binary patch
+delta 21
+bcmbQkH;0c$n~#@^0SKasm9jVT2(SYHEA|85
+
+delta 21
+bcmbQkH;0c$n~#@^0SK<v+|Js_Bft&-G+qT8
+
+diff --git a/app/modules/users/__pycache__/__init__.cpython-314.pyc b/app/modules/users/__pycache__/__init__.cpython-314.pyc
+index 28871659f12e10c35b47ecb0b662dbfc4b21eaee..9f02c87a8f035d1941c26b41c342981bf67132e6 100644
+GIT binary patch
+delta 20
+acmbQsIG2$}n~#@^0SKasm9i)DOauTXiUc75
+
+delta 20
+acmbQsIG2$}n~#@^0SLnX-OQTEGZ6qSMg?C0
+
+diff --git a/app/modules/users/__pycache__/routes.cpython-314.pyc b/app/modules/users/__pycache__/routes.cpython-314.pyc
+index 63e8d998e93d90de8e79085cbb317f51dee7e814..ae79c918e7c1f83a875df370bee6d540cc8580aa 100644
+GIT binary patch
+delta 21
+bcmaFP_nePMn~#@^0SKasm9jVTM6&|`I79@%
+
+delta 21
+bcmaFP_nePMn~#@^0SLCZ-Ok#`6U`0)J}L#J
+
+diff --git a/app/schemas/__pycache__/__init__.cpython-314.pyc b/app/schemas/__pycache__/__init__.cpython-314.pyc
+index fc4a72058558f9bc2566b48d422b09e6549c2e88..aee0d84a836a850db322a096783a6ddc2f6c9cdd 100644
+GIT binary patch
+delta 20
+acmbQvIGvG4n~#@^0SKasm9i)DbOQh-pac&9
+
+delta 20
+acmbQvIGvG4n~#@^0SG2C-pZQD(+vP92?UD(
+
+diff --git a/app/schemas/__pycache__/employee_schema.cpython-314.pyc b/app/schemas/__pycache__/employee_schema.cpython-314.pyc
+index 63582328b443254b7e5cc6c08cad09019895570f..34e7837a3c05bceec07be46bbe9757003b440a36 100644
+GIT binary patch
+delta 21
+acmZo>Yi8ro=HumJ0D`DurR<G7-<bd?rv!fh
+
+delta 21
+bcmZo>Yi8ro=HumJ0D|zu+gTfVzB2&;EMf&B
+
+diff --git a/app/schemas/__pycache__/machine_schema.cpython-314.pyc b/app/schemas/__pycache__/machine_schema.cpython-314.pyc
+index c00d370395cca4ed650e5d9e5aeff818fee719d3..2960744aec79835ef8e1888b1853e796d94709e3 100644
+GIT binary patch
+delta 21
+bcmaFJ`jC}Jn~#@^0SKasm9jVTTx9|PHthu$
+
+delta 21
+bcmaFJ`jC}Jn~#@^0SIO%-_F{|bCn4IJk|yP
+
+diff --git a/app/schemas/__pycache__/process_schema.cpython-314.pyc b/app/schemas/__pycache__/process_schema.cpython-314.pyc
+index 90e373054412b9c5135c82466ad8e80de8cd5edb..da7e7f037524ff9f9b8ae3b071d5e8642ea143e2 100644
+GIT binary patch
+delta 28
+icmcb|dXSYzn~#@^0SKasm9jVTI5INIZq8;bW&{9Ohz1Y<
+
+delta 57
+zcmX@edXJSyn~#@^0SGR7-p<;{<H#syrC*+3lwDkqn4DUyUs#%$lUY)!Tac4jl9peT
+LtH0Tgv6vA6^2-vO
+
+diff --git a/app/schemas/__pycache__/question_schema.cpython-314.pyc b/app/schemas/__pycache__/question_schema.cpython-314.pyc
+index b6bc655a9e400c4e7f9c62ac16f4c9cf88c2cd0d..bb3cb9a9b0eb077825821f43431af87bf7fe9c96 100644
+GIT binary patch
+delta 21
+bcmZ3)wup^Kn~#@^0SKasm9jVTh%o~IE4~BW
+
+delta 21
+bcmZ3)wup^Kn~#@^0SFei-_F{|BgPB>GUEjD
+
+diff --git a/app/schemas/__pycache__/sector_schema.cpython-314.pyc b/app/schemas/__pycache__/sector_schema.cpython-314.pyc
+index 273819c6c5b72c5cef3828bb03b340041de39f55..cad0104cea56263a4d6310517e0f9b85e21a6f13 100644
+GIT binary patch
+delta 21
+bcmdnax}B9rn~#@^0SKasm9jVTtY!iLFbM>i
+
+delta 21
+bcmdnax}B9rn~#@^0SNvD-p<;{vziG2IE)3;
+
+diff --git a/app/schemas/__pycache__/template_schema.cpython-314.pyc b/app/schemas/__pycache__/template_schema.cpython-314.pyc
+index db409f408d93aa2711da2b0f5495fd8f8677d6e8..5dc6c02312fc73f66dadca768b5fb9c6620c7d3e 100644
+GIT binary patch
+delta 21
+bcmcc3dYhF;n~#@^0SKasm9jVToM!?6HSq-n
+
+delta 21
+bcmcc3dYhF;n~#@^0SM}9Z)a`fInM+DJE#Tg
+
+diff --git a/app/schemas/__pycache__/user_schema.cpython-314.pyc b/app/schemas/__pycache__/user_schema.cpython-314.pyc
+index b855ffebb97fad4cbd54e3735ef6681ddb8cbc7d..2677af8b65cb51332773681cd3e1a3df6978328a 100644
+GIT binary patch
+delta 21
+bcmaFO`kIwTn~#@^0SKasm9jVT+-Cv+IFSW4
+
+delta 21
+bcmaFO`kIwTn~#@^0SFE`-_F{|bDs$SKGFsy
+
+diff --git a/app/schemas/audit_schema.py b/app/schemas/audit_schema.py
+index e69de29..d0d5cf0 100644
+--- a/app/schemas/audit_schema.py
++++ b/app/schemas/audit_schema.py
+@@ -0,0 +1,16 @@
++from pydantic import BaseModel
++from typing import Optional
++
++
++class AuditCreate(BaseModel):
++    fecha: str
++    turno: int
++    template_id: int
++    sector_id: int
++    process_id: int
++    auditor_id: int
++    supervisor_id: int
++    autocontrol_id: int
++
++    maquinas_auditadas: Optional[str] = None
++    numero_control: Optional[str] = None
+\ No newline at end of file
+diff --git a/database/__pycache__/__init__.cpython-314.pyc b/database/__pycache__/__init__.cpython-314.pyc
+index 6135a630e006788593e0360cef94b634596b773a..1d0437b52ba04923b6b8da73178003b4c9b18909 100644
+GIT binary patch
+delta 20
+acmbQjIE9f%n~#@^0SKasm9i)DbN~P)D+C4r
+
+delta 20
+acmbQjIE9f%n~#@^0SE-0Z)Z*9=>PyFr36I)
+
+diff --git a/database/__pycache__/connection.cpython-314.pyc b/database/__pycache__/connection.cpython-314.pyc
+index 3f7fad28184995f52482c26dbb3ca153859a6972..d7b5574fa380e4abb363358bd3266ec93d8bdd26 100644
+GIT binary patch
+delta 21
+bcmZ3@yqcLun~#@^0SKasm9jVT%x44uEyM(H
+
+delta 21
+bcmZ3@yqcLun~#@^0SGu<Zf9-ena>CSE<^;V
+

@@ -1,0 +1,249 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ingresar | Quality Platform</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #f4f6fa;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 410px;
+            padding: 38px;
+            background: white;
+            border: 1px solid #e5e9ef;
+            border-radius: 14px;
+            box-shadow: 0 12px 35px rgba(23, 35, 55, .08);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .brand-icon {
+            width: 46px;
+            height: 46px;
+            display: grid;
+            place-items: center;
+            border-radius: 11px;
+            background: #2878e8;
+            color: white;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .brand strong {
+            display: block;
+            color: #172337;
+            font-size: 17px;
+            letter-spacing: 1px;
+        }
+
+        .brand span {
+            color: #8190a6;
+            font-size: 11px;
+            letter-spacing: 2px;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            color: #172337;
+            font-size: 25px;
+        }
+
+        .subtitle {
+            margin: 0 0 28px;
+            color: #758195;
+            font-size: 14px;
+        }
+
+        .field {
+            margin-bottom: 19px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #344054;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d8dee8;
+            border-radius: 7px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        input:focus {
+            border-color: #2878e8;
+            box-shadow: 0 0 0 3px rgba(40, 120, 232, .1);
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            border: 0;
+            border-radius: 7px;
+            background: #2878e8;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: .6;
+            cursor: wait;
+        }
+
+        .message {
+            display: none;
+            margin-top: 17px;
+            padding: 12px;
+            border-radius: 7px;
+            font-size: 13px;
+        }
+
+        .message.error {
+            display: block;
+            color: #a32626;
+            background: #fff0f0;
+        }
+
+        .footer {
+            margin-top: 27px;
+            color: #9aa5b5;
+            text-align: center;
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+
+    <main class="login-card">
+
+        <div class="brand">
+            <div class="brand-icon">Q</div>
+            <div>
+                <strong>QUALITY</strong>
+                <span>PLATFORM</span>
+            </div>
+        </div>
+
+        <h1>Bienvenido</h1>
+        <p class="subtitle">Ingresá con tu cuenta de Quality Platform.</p>
+
+        <form id="loginForm">
+
+            <div class="field">
+                <label for="email">Correo electrónico</label>
+                <input
+                    type="email"
+                    id="email"
+                    autocomplete="username"
+                    placeholder="usuario@empresa.com"
+                    required
+                >
+            </div>
+
+            <div class="field">
+                <label for="password">Contraseña</label>
+                <input
+                    type="password"
+                    id="password"
+                    autocomplete="current-password"
+                    placeholder="Ingresá tu contraseña"
+                    required
+                >
+            </div>
+
+            <button type="submit" id="loginButton">
+                Iniciar sesión
+            </button>
+
+            <div id="message" class="message"></div>
+
+        </form>
+
+        <div class="footer">
+            Sistema de gestión de calidad
+        </div>
+
+    </main>
+
+    <script>
+        const form = document.getElementById("loginForm");
+        const button = document.getElementById("loginButton");
+        const message = document.getElementById("message");
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            button.disabled = true;
+            button.textContent = "Ingresando...";
+            message.className = "message";
+            message.textContent = "";
+
+            try {
+                const response = await fetch("/users/login", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        email: document.getElementById("email").value.trim(),
+                        password: document.getElementById("password").value
+                    })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        result.detail || "Correo o contraseña incorrectos."
+                    );
+                }
+
+                if (!result.access_token || !result.user) {
+                    throw new Error("La respuesta del servidor está incompleta.");
+                }
+
+                sessionStorage.setItem("access_token", result.access_token);
+                sessionStorage.setItem("current_user", JSON.stringify(result.user));
+
+                window.location.href = "/ui/";
+
+            } catch (error) {
+                message.textContent = error.message;
+                message.className = "message error";
+            } finally {
+                button.disabled = false;
+                button.textContent = "Iniciar sesión";
+            }
+        });
+    </script>
+
+</body>
+</html>

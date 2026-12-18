@@ -1,0 +1,366 @@
+{
+  "processes": [
+    {
+      "id": 1,
+      "nombre": "Armadoras",
+      "descripcion": "Proceso de armadoras",
+      "activo": true
+    },
+    {
+      "id": 2,
+      "nombre": "Armado de Valvulas",
+      "descripcion": "Proceso de armado",
+      "activo": true
+    },
+    {
+      "id": 3,
+      "nombre": "Prearmado",
+      "descripcion": "Proceso de armado",
+      "activo": true
+    },
+    {
+      "id": 4,
+      "nombre": "Cuerpos Inyectados",
+      "descripcion": "Proceso de inyeccion",
+      "activo": true
+    },
+    {
+      "id": 6,
+      "nombre": "Estampado",
+      "descripcion": "Proceso de armado",
+      "activo": true
+    },
+    {
+      "id": 7,
+      "nombre": "Colocacion de Sleeve",
+      "descripcion": "Proceso de armado",
+      "activo": true
+    },
+    {
+      "id": 8,
+      "nombre": "Colocacion de Arandelas",
+      "descripcion": "Proceso de armado",
+      "activo": true
+    },
+    {
+      "id": 9,
+      "nombre": "Armado de Pulsadores Mach",
+      "descripcion": "Proceso de armado",
+      "activo": true
+    },
+    {
+      "id": 11,
+      "nombre": "Tapas Inyectadas",
+      "descripcion": "Proceso de inyeccion",
+      "activo": true
+    },
+    {
+      "id": 12,
+      "nombre": "Domos Inyectados",
+      "descripcion": "Proceso de inyeccion",
+      "activo": true
+    },
+    {
+      "id": 13,
+      "nombre": "Extrusion",
+      "descripcion": "Proceso de inyeccion",
+      "activo": true
+    },
+    {
+      "id": 14,
+      "nombre": "Insertos Inyectados",
+      "descripcion": "Proceso de inyeccion",
+      "activo": true
+    },
+    {
+      "id": 15,
+      "nombre": "Mach Inyectados",
+      "descripcion": "Proceso de inyeccion",
+      "activo": true
+    },
+    {
+      "id": 16,
+      "nombre": "Armado de Kosmos",
+      "descripcion": "Proceso de inyeccion",
+      "activo": true
+    },
+    {
+      "id": 17,
+      "nombre": "Armado de Pulsadores Labrador y Kosmos",
+      "descripcion": "Proceso de inyeccion",
+      "activo": true
+    },
+    {
+      "id": 18,
+      "nombre": "Vastagos Inyectados",
+      "descripcion": "Proceso de inyeccion",
+      "activo": true
+    },
+    {
+      "id": 19,
+      "nombre": "prueba",
+      "descripcion": "Proceso de prueba",
+      "activo": true
+    }
+  ],
+  "machines": [
+    {
+      "id": 1,
+      "numero": "41",
+      "process_id": 2,
+      "activo": true
+    },
+    {
+      "id": 2,
+      "numero": "139",
+      "process_id": 2,
+      "activo": true
+    },
+    {
+      "id": 3,
+      "numero": "38",
+      "process_id": 2,
+      "activo": true
+    },
+    {
+      "id": 4,
+      "numero": "140",
+      "process_id": 2,
+      "activo": true
+    },
+    {
+      "id": 5,
+      "numero": "43",
+      "process_id": 2,
+      "activo": true
+    },
+    {
+      "id": 6,
+      "numero": "51",
+      "process_id": 3,
+      "activo": true
+    },
+    {
+      "id": 7,
+      "numero": "52",
+      "process_id": 3,
+      "activo": true
+    },
+    {
+      "id": 8,
+      "numero": "53",
+      "process_id": 3,
+      "activo": true
+    },
+    {
+      "id": 9,
+      "numero": "54",
+      "process_id": 3,
+      "activo": true
+    },
+    {
+      "id": 10,
+      "numero": "17",
+      "process_id": 4,
+      "activo": true
+    },
+    {
+      "id": 11,
+      "numero": "18",
+      "process_id": 4,
+      "activo": true
+    },
+    {
+      "id": 12,
+      "numero": "11",
+      "process_id": 4,
+      "activo": true
+    },
+    {
+      "id": 13,
+      "numero": "10",
+      "process_id": 4,
+      "activo": true
+    },
+    {
+      "id": 14,
+      "numero": "57",
+      "process_id": 6,
+      "activo": true
+    },
+    {
+      "id": 15,
+      "numero": "61",
+      "process_id": 6,
+      "activo": true
+    },
+    {
+      "id": 16,
+      "numero": "69",
+      "process_id": 7,
+      "activo": true
+    },
+    {
+      "id": 17,
+      "numero": "71",
+      "process_id": 7,
+      "activo": true
+    },
+    {
+      "id": 18,
+      "numero": "119",
+      "process_id": 7,
+      "activo": true
+    },
+    {
+      "id": 19,
+      "numero": "65",
+      "process_id": 8,
+      "activo": true
+    },
+    {
+      "id": 20,
+      "numero": "73",
+      "process_id": 8,
+      "activo": true
+    },
+    {
+      "id": 21,
+      "numero": "66",
+      "process_id": 9,
+      "activo": true
+    },
+    {
+      "id": 22,
+      "numero": "14",
+      "process_id": 11,
+      "activo": true
+    },
+    {
+      "id": 23,
+      "numero": "28",
+      "process_id": 11,
+      "activo": true
+    },
+    {
+      "id": 24,
+      "numero": "30",
+      "process_id": 11,
+      "activo": true
+    },
+    {
+      "id": 25,
+      "numero": "84",
+      "process_id": 12,
+      "activo": true
+    },
+    {
+      "id": 26,
+      "numero": "87",
+      "process_id": 12,
+      "activo": true
+    },
+    {
+      "id": 27,
+      "numero": "89",
+      "process_id": 12,
+      "activo": true
+    },
+    {
+      "id": 28,
+      "numero": "83",
+      "process_id": 12,
+      "activo": true
+    },
+    {
+      "id": 29,
+      "numero": "31",
+      "process_id": 13,
+      "activo": true
+    },
+    {
+      "id": 30,
+      "numero": "98",
+      "process_id": 13,
+      "activo": true
+    },
+    {
+      "id": 31,
+      "numero": "36",
+      "process_id": 13,
+      "activo": true
+    },
+    {
+      "id": 32,
+      "numero": "3",
+      "process_id": 14,
+      "activo": true
+    },
+    {
+      "id": 33,
+      "numero": "13",
+      "process_id": 14,
+      "activo": true
+    },
+    {
+      "id": 34,
+      "numero": "30",
+      "process_id": 15,
+      "activo": true
+    },
+    {
+      "id": 35,
+      "numero": "15",
+      "process_id": 15,
+      "activo": true
+    },
+    {
+      "id": 36,
+      "numero": "68",
+      "process_id": 16,
+      "activo": true
+    },
+    {
+      "id": 37,
+      "numero": "72",
+      "process_id": 16,
+      "activo": true
+    },
+    {
+      "id": 38,
+      "numero": "78",
+      "process_id": 17,
+      "activo": true
+    },
+    {
+      "id": 39,
+      "numero": "20",
+      "process_id": 18,
+      "activo": true
+    },
+    {
+      "id": 40,
+      "numero": "8",
+      "process_id": 18,
+      "activo": true
+    },
+    {
+      "id": 41,
+      "numero": "19",
+      "process_id": 18,
+      "activo": true
+    },
+    {
+      "id": 42,
+      "numero": "16",
+      "process_id": 18,
+      "activo": true
+    },
+    {
+      "id": 43,
+      "numero": "4",
+      "process_id": 18,
+      "activo": true
+    }
+  ]
+}

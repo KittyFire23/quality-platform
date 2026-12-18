@@ -5,3 +5,4 @@ from app.models.employee import Employee
 from app.models.machine import Machine
 from app.models.template import Template
 from app.models.question import Question
+from app.models.shift_closure import ShiftClosure

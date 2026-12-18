@@ -9,3 +9,4 @@ class Process(Base):
     nombre = Column(String(100), nullable=False, unique=True)
     descripcion = Column(String(255))
     activo = Column(Boolean, default=True)
+    sector_id = Column(Integer, nullable=True)
