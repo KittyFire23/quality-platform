@@ -162,11 +162,14 @@ AUTOCONTROL_VALVULAS = [
     "VERA , LEONELA DAIANA",
     "OTRO",
 ]
-
-# La transcripción original no incluía las opciones de esta pregunta.
-AUTOCONTROL_ARMADO_MACH = None
-
-
+# MACH / Pulsadores: cualquier operario habilitado de Armado.
+AUTOCONTROL_ARMADO_MACH = list(dict.fromkeys(
+    AUTOCONTROL_ESTAMPADO
+    + AUTOCONTROL_SLEEVE
+    + AUTOCONTROL_ARANDELA
+    + AUTOCONTROL_PREARMADO
+    + AUTOCONTROL_VALVULAS
+))
 # ============================================================
 # PREGUNTAS DE AUTOCONTROL
 # ============================================================

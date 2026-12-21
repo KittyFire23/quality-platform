@@ -1,0 +1,841 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cierre de auditoría por turno | Quality Platform</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .form-container { max-width:1100px; margin:auto; padding:30px; }
+        .form-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:25px; gap:15px; flex-wrap:wrap; }
+        .form-header h1 { margin:0 0 8px; }
+        .form-header p { color:#758195; font-size:14px; }
+        .back-link { color:#2878e8; text-decoration:none; font-size:13px; }
+        .form-card { background:white; border:1px solid #e5e9ef; border-radius:12px; padding:24px; margin-bottom:20px; }
+        .form-card h2 { font-size:17px; margin-bottom:20px; padding-bottom:12px; border-bottom:1px solid #edf0f4; }
+        .fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+        .field { display:flex; flex-direction:column; gap:7px; }
+        .field label { font-size:13px; font-weight:bold; color:#344054; }
+        .field input, .field select, .field textarea { width:100%; border:1px solid #d8dee8; border-radius:7px; padding:11px; font:inherit; font-size:13px; background:white; color:#263449; }
+        .field textarea { min-height:100px; resize:vertical; }
+        .full { grid-column:1/-1; }
+        .hint { font-size:11px; color:#8190a6; }
+        .dynamic-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+        .check-item { display:flex; gap:10px; align-items:center; padding:10px; background:#f7f9fc; border-radius:7px; font-size:13px; }
+        .machine-row { display:grid; grid-template-columns:100px minmax(220px,1fr); gap:12px; align-items:center; padding:11px 13px; background:#f7f9fc; border:1px solid #edf0f4; border-radius:8px; }
+        .machine-name { font-size:13px; font-weight:700; color:#344054; }
+        .machine-row select, .verify-row select { width:100%; padding:9px; border:1px solid #d8dee8; border-radius:7px; background:white; }
+        .machine-row small { grid-column:1/-1; color:#9a5b13; font-size:11px; }
+        .verify-row { display:grid; grid-template-columns:minmax(180px,1fr) 160px; gap:15px; align-items:center; padding:13px 0; border-bottom:1px solid #edf0f4; font-size:13px; }
+        .verify-detail { grid-column:1/-1; }
+        .verify-detail textarea { width:100%; min-height:65px; padding:9px; border:1px solid #d8dee8; border-radius:7px; font:inherit; font-size:13px; resize:vertical; }
+        .verify-detail[hidden] { display:none; }
+        .verify-photos { grid-column:1/-1; display:flex; flex-direction:column; gap:9px; margin-top:4px; }
+        .verify-photos label { font-size:12px; font-weight:700; color:#344054; }
+        .verify-photos input { font-size:12px; }
+        .photo-status { font-size:11px; color:#667085; }
+        .photo-status.error { color:#b42318; }
+        .photo-previews { display:flex; flex-wrap:wrap; gap:9px; }
+        .photo-preview { width:76px; display:flex; flex-direction:column; gap:4px; }
+        .photo-preview img { width:76px; height:65px; object-fit:cover; border:1px solid #d8dee8; border-radius:6px; }
+        .photo-preview a { font-size:10px; color:#2878e8; overflow-wrap:anywhere; }
+        .actions { display:flex; justify-content:flex-end; gap:12px; margin-top:20px; }
+        .primary-action { background:#159b69; color:white; border:0; border-radius:7px; padding:12px 22px; font-weight:bold; cursor:pointer; }
+        .secondary-action { background:white; color:#536174; border:1px solid #d8dee8; border-radius:7px; padding:12px 18px; cursor:pointer; }
+        .message { margin-top:15px; padding:12px; border-radius:7px; display:none; font-size:13px; }
+        .message.error { display:block; background:#fff0f0; color:#a32626; }
+        .message.success { display:block; background:#eaf8f0; color:#13734d; }
+        .user-bar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:20px; padding:12px 16px; background:#fff; border:1px solid #e5e9ef; border-radius:9px; font-size:13px; color:#536174; }
+        .logout-button { border:1px solid #d8dee8; background:white; padding:8px 12px; border-radius:6px; cursor:pointer; color:#536174; }
+        @media(max-width:650px) {
+            .form-container { padding:18px 12px; }
+            .fields,.dynamic-list { grid-template-columns:1fr; }
+            .verify-row { grid-template-columns:1fr; gap:8px; }
+            .machine-row { grid-template-columns:1fr; gap:8px; }
+            .form-card { padding:17px; }
+        }
+    </style>
+</head>
+<body>
+    <main class="form-container">
+
+        <div class="user-bar">
+            <span id="userInfo">Verificando sesión...</span>
+            <button type="button" class="logout-button" onclick="logout()">Cerrar sesión</button>
+        </div>
+
+        <div class="form-header">
+            <div>
+                <a class="back-link" href="/ui/">← Volver al inicio</a>
+                <h1>Cierre de auditoría por turno</h1>
+                <p>Registro de las auditorías de calidad realizadas durante el turno.</p>
+            </div>
+        </div>
+
+        <form id="closureForm">
+            <section class="form-card">
+                <h2>1. Datos generales</h2>
+                <div class="fields">
+                    <div class="field">
+                        <label for="fecha">Fecha</label>
+                        <input type="date" id="fecha" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="turno">Turno</label>
+                        <select id="turno" required>
+                            <option value="">Seleccionar turno</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="auditor">Auditor</label>
+                        <select id="auditor" required>
+                            <option value="">Seleccionar auditor</option>
+                        </select>
+                        <span class="hint" id="auditorHint"></span>
+                    </div>
+
+                    <div class="field">
+                        <label for="sector">Sector</label>
+                        <select id="sector" required>
+                            <option value="">Seleccionar sector</option>
+                            <option value="INYECCIÓN">INYECCIÓN</option>
+                            <option value="ARMADO">ARMADO</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="estado_produccion">Estado general de producción</label>
+                        <select id="estado_produccion">
+                            <option value="">Seleccionar estado</option>
+                        </select>
+                    </div>
+
+                    <div class="field full">
+                        <label for="supervisor">Supervisor del sector</label>
+                        <select id="supervisor" required disabled>
+                            <option value="">Primero seleccione un sector</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <section class="form-card" id="autocontrolesCard" hidden>
+                <h2>2. Autocontroles</h2>
+                <div id="autocontroles" class="fields"></div>
+            </section>
+
+            <section class="form-card" id="maquinasCard" hidden>
+                <h2>3. Estado individual de máquinas</h2>
+                <p class="hint">Seleccione el estado real de cada máquina. Solo las que figuren como OPERATIVA Y AUDITADA se contabilizarán como auditadas.</p>
+                <div id="maquinas" class="dynamic-list"></div>
+            </section>
+
+            <section class="form-card" id="verificacionesCard" hidden>
+                <h2>4. Verificaciones del sector</h2>
+                <div id="verificaciones"></div>
+            </section>
+
+            <section class="form-card" id="observacionesCard" hidden>
+                <h2>5. Observaciones y rechazos</h2>
+                <div class="fields">
+                    <div class="field">
+                        <label for="hubo_observaciones">Resultado</label>
+                        <select id="hubo_observaciones" required>
+                            <option value="">Seleccionar</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="formato_a4">¿Se realizó formato A4 para análisis por NC o INC con rechazo?</label>
+                        <select id="formato_a4" required>
+                            <option value="">Seleccionar</option>
+                            <option value="true">SI</option>
+                            <option value="false">NO</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="numeros_nc">Números de NC</label>
+                        <textarea id="numeros_nc"></textarea>
+                    </div>
+
+                    <div class="field">
+                        <label for="numeros_inc">Números de INC</label>
+                        <textarea id="numeros_inc"></textarea>
+                    </div>
+
+                    <div class="field full">
+                        <label for="conclusion">Conclusión</label>
+                        <textarea id="conclusion" placeholder="Aclarar si se realizaron las dos auditorías. Si no, indicar las máquinas faltantes y los inconvenientes del turno."></textarea>
+                    </div>
+
+                </div>
+            </section>
+
+            <div class="actions">
+                <button type="reset" class="secondary-action">Limpiar</button>
+                <button type="submit" class="primary-action" id="saveButton" disabled>Guardar cierre</button>
+            </div>
+
+            <div id="message" class="message"></div>
+        </form>
+    </main>
+
+    <script>
+        const API = "";
+        const token = sessionStorage.getItem("access_token");
+        const storedUser = sessionStorage.getItem("current_user");
+
+        if (!token || !storedUser) {
+            window.location.replace("/ui/login.html");
+            throw new Error("Sesión no iniciada.");
+        }
+
+        let currentUser;
+
+        try {
+            currentUser = JSON.parse(storedUser);
+
+            if (!currentUser || !currentUser.rol) {
+                throw new Error("Datos de usuario incompletos.");
+            }
+        } catch (error) {
+            sessionStorage.removeItem("access_token");
+            sessionStorage.removeItem("current_user");
+            window.location.replace("/ui/login.html");
+            throw error;
+        }
+
+        const role = String(currentUser.rol).trim().toLowerCase();
+
+        if (!["auditor", "administrador"].includes(role)) {
+            alert("No tenés permisos para acceder a este módulo.");
+            window.location.replace("/ui/");
+            throw new Error("Permisos insuficientes.");
+        }
+
+        document.getElementById("userInfo").textContent =
+            (currentUser.nombre || currentUser.email) + " | " + currentUser.rol;
+
+        function logout() {
+            sessionStorage.removeItem("access_token");
+            sessionStorage.removeItem("current_user");
+            window.location.replace("/ui/login.html");
+        }
+
+        async function apiFetch(url, options = {}) {
+            const headers = new Headers(options.headers || {});
+            headers.set("Authorization", "Bearer " + token);
+
+            const response = await fetch(url, {
+                ...options,
+                headers
+            });
+
+            if (response.status === 401) {
+                sessionStorage.removeItem("access_token");
+                sessionStorage.removeItem("current_user");
+                window.location.replace("/ui/login.html");
+                throw new Error("La sesión venció. Volvé a iniciar sesión.");
+            }
+
+            return response;
+        }
+
+        const sectorSelect = document.getElementById("sector");
+        const form = document.getElementById("closureForm");
+        const $ = id => document.getElementById(id);
+
+        let catalog = null;
+
+        // Fotografías cargadas, agrupadas por pregunta de verificación.
+        let fotosPorVerificacion = {};
+        let cargasFotosEnCurso = 0;
+
+        const ESTADOS_PRODUCCION = [
+            "PRODUCCIÓN NORMAL",
+            "PRODUCCIÓN PARCIAL",
+            "SECTOR SIN PRODUCIR",
+            "DETENIDO POR INCONVENIENTES",
+            "PARADA PROGRAMADA"
+        ];
+
+        function addOptions(select, values) {
+            select.innerHTML = '<option value="">Seleccionar</option>';
+
+            values.forEach(value => {
+                const option = document.createElement("option");
+                option.value = value;
+                option.textContent = value;
+                select.appendChild(option);
+            });
+        }
+
+        function configureAuditor() {
+            const select = $("auditor");
+
+            if (role === "auditor") {
+                select.innerHTML = "";
+
+                const option = document.createElement("option");
+                option.value = currentUser.nombre;
+                option.textContent = currentUser.nombre;
+                select.appendChild(option);
+
+                select.value = currentUser.nombre;
+                select.disabled = true;
+
+                $("auditorHint").textContent =
+                    "Identidad asignada automáticamente desde tu cuenta.";
+            } else {
+                select.disabled = false;
+                $("auditorHint").textContent =
+                    "El administrador puede seleccionar un auditor del catálogo.";
+            }
+        }
+
+        function completarFechaYTurnoAutomaticos() {
+            const ahora = new Date();
+            const hora = ahora.getHours();
+
+            let turnoAutomatico;
+            const fechaOperativa = new Date(
+                ahora.getFullYear(),
+                ahora.getMonth(),
+                ahora.getDate()
+            );
+
+            if (hora >= 6 && hora < 14) {
+                turnoAutomatico = "T1";
+            } else if (hora >= 14 && hora < 22) {
+                turnoAutomatico = "T2";
+            } else {
+                turnoAutomatico = "T3";
+
+                // Entre las 00:00 y las 05:59 sigue vigente
+                // la fecha en que comenzó el turno 3.
+                if (hora < 6) {
+                    fechaOperativa.setDate(fechaOperativa.getDate() - 1);
+                }
+            }
+
+            const anio = fechaOperativa.getFullYear();
+            const mes = String(fechaOperativa.getMonth() + 1).padStart(2, "0");
+            const dia = String(fechaOperativa.getDate()).padStart(2, "0");
+
+            // Son valores iniciales: el auditor puede modificarlos manualmente.
+            $("fecha").value = `${anio}-${mes}-${dia}`;
+            $("turno").value = turnoAutomatico;
+        }
+
+        async function loadBaseCatalog() {
+            try {
+                const response = await apiFetch(
+                    API + "/shift-closures/catalog/INYECCIÓN"
+                );
+
+                if (!response.ok) {
+                    throw new Error("No se pudo cargar el catálogo.");
+                }
+
+                const data = await response.json();
+
+                addOptions($("turno"), data.turnos);
+                addOptions($("estado_produccion"), data.estados_produccion || ESTADOS_PRODUCCION);
+
+                if (role === "administrador") {
+                    addOptions($("auditor"), data.auditores);
+                }
+
+                configureAuditor();
+
+                completarFechaYTurnoAutomaticos();
+
+            } catch (error) {
+                showMessage("No se pudo conectar con la API: " + error.message, true);
+            }
+        }
+
+        async function loadSector(sector) {
+            catalog = null;
+            fotosPorVerificacion = {};
+            cargasFotosEnCurso = 0;
+            $("saveButton").disabled = true;
+
+            [
+                "autocontrolesCard",
+                "maquinasCard",
+                "verificacionesCard",
+                "observacionesCard"
+            ].forEach(id => $(id).hidden = true);
+
+            if (!sector) {
+                $("supervisor").disabled = true;
+                $("supervisor").innerHTML =
+                    '<option value="">Primero seleccione un sector</option>';
+                return;
+            }
+
+            try {
+                const response = await apiFetch(
+                    API + "/shift-closures/catalog/" + encodeURIComponent(sector)
+                );
+
+                if (!response.ok) {
+                    throw new Error("No se pudo cargar el catálogo del sector.");
+                }
+
+                catalog = await response.json();
+
+                addOptions($("supervisor"), catalog.supervisores);
+                $("supervisor").disabled = false;
+
+                addOptions($("hubo_observaciones"), catalog.hubo_observaciones);
+
+                addOptions($("estado_produccion"), catalog.estados_produccion || ESTADOS_PRODUCCION);
+                renderAutocontroles();
+                renderMaquinas();
+                renderVerificaciones();
+
+                [
+                    "autocontrolesCard",
+                    "maquinasCard",
+                    "verificacionesCard",
+                    "observacionesCard"
+                ].forEach(id => $(id).hidden = false);
+
+                $("saveButton").disabled = false;
+                showMessage("", false);
+
+            } catch (error) {
+                showMessage(error.message, true);
+            }
+        }
+
+        function renderAutocontroles() {
+            const container = $("autocontroles");
+            container.innerHTML = "";
+
+            catalog.autocontroles.forEach(item => {
+                const options = item.opciones || [];
+
+                // Armado de válvulas: un selector individual por armadora.
+                if (Number(item.id) === 17 && catalog.sector === "ARMADO") {
+                    ["41", "139", "38", "140", "43"].forEach(machine => {
+                        const wrapper = document.createElement("div");
+                        wrapper.className = "field";
+
+                        const label = document.createElement("label");
+                        label.textContent = `Autocontrol de armado - Máquina ${machine}`;
+
+                        const select = document.createElement("select");
+                        select.dataset.id = `17_${machine}`;
+                        select.dataset.type = "autocontrol";
+                        select.required = true;
+                        addOptions(select, options);
+
+                        if (!options.length) {
+                            select.disabled = true;
+                            select.innerHTML =
+                                '<option value="">Opciones pendientes de definir</option>';
+                        }
+
+                        wrapper.append(label, select);
+                        container.appendChild(wrapper);
+                    });
+                    return;
+                }
+
+                const wrapper = document.createElement("div");
+                wrapper.className = "field";
+
+                const label = document.createElement("label");
+                label.textContent = item.texto;
+
+                const select = document.createElement("select");
+                select.dataset.id = item.id;
+                select.dataset.type = "autocontrol";
+                select.required = true;
+                addOptions(select, options);
+
+                if (!options.length) {
+                    select.disabled = true;
+                    select.innerHTML =
+                        '<option value="">Opciones pendientes de definir</option>';
+                }
+
+                wrapper.append(label, select);
+                container.appendChild(wrapper);
+            });
+        }
+
+        function renderMaquinas() {
+            const container = $("maquinas");
+            container.innerHTML = "";
+
+            const estados = catalog.estados_maquinas || [
+                "OPERATIVA Y AUDITADA",
+                "OPERATIVA NO AUDITADA",
+                "MÁQUINA PARADA",
+                "SIN PRODUCCIÓN",
+                "FUERA DE SERVICIO"
+            ];
+
+            const maquinasNoOperativas = catalog.maquinas_no_operativas || [];
+
+            catalog.maquinas.forEach(machine => {
+                const row = document.createElement("div");
+                row.className = "machine-row";
+
+                const name = document.createElement("span");
+                name.className = "machine-name";
+                name.textContent = "Máquina " + machine;
+
+                const select = document.createElement("select");
+                select.dataset.machine = machine;
+                select.required = true;
+                addOptions(select, estados);
+
+                if (maquinasNoOperativas.includes(machine)) {
+                    // La máquina 139 suele estar fuera de servicio,
+                    // pero el auditor puede cambiar el estado en cada turno.
+                    select.value = "FUERA DE SERVICIO";
+
+                    const note = document.createElement("small");
+                    note.textContent = "Estado predeterminado: FUERA DE SERVICIO. Puede cambiarlo según la situación real del turno.";
+                    row.append(name, select, note);
+                } else {
+                    row.append(name, select);
+                }
+
+                container.appendChild(row);
+            });
+        }
+
+        function renderVerificaciones() {
+            const container = $("verificaciones");
+            container.innerHTML = "";
+
+            catalog.verificaciones.forEach(item => {
+                const row = document.createElement("div");
+                row.className = "verify-row";
+
+                const label = document.createElement("label");
+                label.textContent = item;
+
+                const select = document.createElement("select");
+                select.dataset.verificacion = item;
+                select.required = true;
+                addOptions(select, catalog.opciones_verificacion);
+
+                const detail = document.createElement("div");
+                detail.className = "verify-detail";
+                detail.hidden = true;
+
+                const textarea = document.createElement("textarea");
+                textarea.dataset.observacion = item;
+                textarea.placeholder = "Describa el motivo del NO OK...";
+
+                select.addEventListener("change", () => {
+                    const isNoOk = select.value === "NO OK";
+                    detail.hidden = !isNoOk;
+                    textarea.required = isNoOk;
+                    if (!isNoOk) textarea.value = "";
+                });
+
+                detail.appendChild(textarea);
+
+                const photoBox = document.createElement("div");
+                photoBox.className = "verify-photos";
+
+                const photoLabel = document.createElement("label");
+                photoLabel.textContent = "Fotografías de esta verificación";
+
+                const photoInput = document.createElement("input");
+                photoInput.type = "file";
+                photoInput.accept = "image/jpeg,image/png,image/webp";
+                photoInput.multiple = true;
+                photoInput.dataset.photoQuestion = item;
+
+                const photoStatus = document.createElement("span");
+                photoStatus.className = "photo-status";
+                photoStatus.textContent = "JPG, PNG o WEBP. Máximo 10 imágenes de 10 MB por pregunta.";
+
+                const photoPreviews = document.createElement("div");
+                photoPreviews.className = "photo-previews";
+
+                photoInput.addEventListener("change", async () => {
+                    const selectedFiles = Array.from(photoInput.files || []);
+                    photoInput.value = "";
+                    if (!selectedFiles.length) return;
+
+                    const alreadyUploaded = (fotosPorVerificacion[item] || []).length;
+                    if (alreadyUploaded + selectedFiles.length > 10) {
+                        photoStatus.textContent = "Máximo 10 imágenes por pregunta.";
+                        photoStatus.classList.add("error");
+                        return;
+                    }
+
+                    const invalidFile = selectedFiles.find(file =>
+                        !["image/jpeg", "image/png", "image/webp"].includes(file.type)
+                    );
+                    if (invalidFile) {
+                        photoStatus.textContent = "Solo se permiten imágenes JPG, PNG o WEBP.";
+                        photoStatus.classList.add("error");
+                        return;
+                    }
+
+                    const tooLarge = selectedFiles.find(file => file.size > 10 * 1024 * 1024);
+                    if (tooLarge) {
+                        photoStatus.textContent = "Cada imagen debe pesar como máximo 10 MB.";
+                        photoStatus.classList.add("error");
+                        return;
+                    }
+
+                    photoInput.disabled = true;
+                    cargasFotosEnCurso++;
+                    $("saveButton").disabled = true;
+                    photoStatus.classList.remove("error");
+                    photoStatus.textContent = "Subiendo imágenes...";
+
+                    try {
+                        const formData = new FormData();
+                        formData.append("pregunta", item);
+                        selectedFiles.forEach(file => formData.append("files", file));
+
+                        const response = await apiFetch(API + "/shift-closures/upload-photo", {
+                            method: "POST",
+                            body: formData
+                        });
+                        const result = await response.json();
+
+                        if (!response.ok) {
+                            throw new Error(result.detail || "No se pudieron subir las imágenes.");
+                        }
+
+                        if (!fotosPorVerificacion[item]) fotosPorVerificacion[item] = [];
+                        fotosPorVerificacion[item].push(...result.fotos);
+
+                        result.fotos.forEach(photo => {
+                            const preview = document.createElement("div");
+                            preview.className = "photo-preview";
+
+                            const link = document.createElement("a");
+                            link.href = photo.url;
+                            link.target = "_blank";
+                            link.rel = "noopener noreferrer";
+                            link.title = photo.nombre;
+
+                            const image = document.createElement("img");
+                            image.src = photo.url;
+                            image.alt = "Foto de " + item;
+                            link.appendChild(image);
+
+                            const name = document.createElement("span");
+                            name.className = "hint";
+                            name.textContent = photo.nombre;
+
+                            preview.append(link, name);
+                            photoPreviews.appendChild(preview);
+                        });
+
+                        photoStatus.textContent =
+                            fotosPorVerificacion[item].length + " de 10 imágenes cargadas.";
+                    } catch (error) {
+                        photoStatus.textContent = error.message;
+                        photoStatus.classList.add("error");
+                    } finally {
+                        cargasFotosEnCurso--;
+                        photoInput.disabled = false;
+                        $("saveButton").disabled = !catalog || cargasFotosEnCurso > 0;
+                    }
+                });
+
+                photoBox.append(photoLabel, photoInput, photoStatus, photoPreviews);
+                row.append(label, select, detail, photoBox);
+                container.appendChild(row);
+            });
+        }
+
+        function showMessage(message, error) {
+            const box = $("message");
+            box.textContent = message;
+            box.className = message
+                ? "message " + (error ? "error" : "success")
+                : "message";
+        }
+
+        sectorSelect.addEventListener("change", event => {
+            loadSector(event.target.value);
+        });
+
+        form.addEventListener("reset", () => {
+            fotosPorVerificacion = {};
+            cargasFotosEnCurso = 0;
+
+            setTimeout(() => {
+                catalog = null;
+
+                [
+                    "autocontrolesCard",
+                    "maquinasCard",
+                    "verificacionesCard",
+                    "observacionesCard"
+                ].forEach(id => $(id).hidden = true);
+
+                $("supervisor").disabled = true;
+                $("supervisor").innerHTML =
+                    '<option value="">Primero seleccione un sector</option>';
+
+                configureAuditor();
+                completarFechaYTurnoAutomaticos();
+
+                $("saveButton").disabled = true;
+                showMessage("", false);
+            }, 0);
+        });
+
+        form.addEventListener("submit", async event => {
+            event.preventDefault();
+
+            if (!catalog) return;
+
+            if (cargasFotosEnCurso > 0) {
+                showMessage("Espere a que terminen de cargarse las fotografías.", true);
+                return;
+            }
+
+            const autocontroles = {};
+
+            document.querySelectorAll('[data-type="autocontrol"]').forEach(select => {
+                if (select.value) {
+                    autocontroles[select.dataset.id] = select.value;
+                }
+            });
+
+            const estadosMaquinas = {};
+            document.querySelectorAll("[data-machine]").forEach(select => {
+                if (select.value) {
+                    estadosMaquinas[select.dataset.machine] = select.value;
+                }
+            });
+
+            const maquinas = Object.entries(estadosMaquinas)
+                .filter(([, estado]) => estado === "OPERATIVA Y AUDITADA")
+                .map(([machine]) => machine);
+
+            const verificaciones = {};
+            const observacionesVerificaciones = {};
+
+            document.querySelectorAll("[data-verificacion]").forEach(select => {
+                if (select.value) {
+                    verificaciones[select.dataset.verificacion] = select.value;
+                }
+            });
+
+            document.querySelectorAll("[data-observacion]").forEach(textarea => {
+                if (textarea.value.trim()) {
+                    observacionesVerificaciones[textarea.dataset.observacion] = textarea.value.trim();
+                }
+            });
+
+            const autocontrolesEsperados = catalog.autocontroles.reduce(
+                (total, item) => {
+                    if (!item.opciones || !item.opciones.length) return total;
+                    // El autocontrol 17 se registra una vez por cada armadora.
+                    return total + (
+                        Number(item.id) === 17 && catalog.sector === "ARMADO" ? 5 : 1
+                    );
+                },
+                0
+            );
+
+            if (Object.keys(autocontroles).length !== autocontrolesEsperados) {
+                showMessage("Complete todos los autocontroles disponibles, incluyendo las cinco armadoras.", true);
+                return;
+            }
+
+            if (Object.keys(estadosMaquinas).length !== catalog.maquinas.length) {
+                showMessage("Seleccione un estado para todas las máquinas.", true);
+                return;
+            }
+
+            if (Object.keys(verificaciones).length !== catalog.verificaciones.length) {
+                showMessage("Complete todas las verificaciones del sector.", true);
+                return;
+            }
+
+            for (const [verificacion, resultado] of Object.entries(verificaciones)) {
+                if (resultado === "NO OK" && !observacionesVerificaciones[verificacion]) {
+                    showMessage("La verificación '" + verificacion + "' está en NO OK y requiere una observación.", true);
+                    return;
+                }
+            }
+
+            const payload = {
+                fecha: $("fecha").value,
+                turno: $("turno").value,
+                auditor: role === "auditor"
+                    ? currentUser.nombre
+                    : $("auditor").value,
+                sector_id: sectorSelect.value === "ARMADO" ? 1 : 2,
+                sector_nombre: sectorSelect.value,
+                supervisor: $("supervisor").value,
+                estado_produccion: $("estado_produccion").value || null,
+                autocontroles,
+                maquinas_auditadas: maquinas,
+                estados_maquinas: estadosMaquinas,
+                verificaciones,
+                observaciones_verificaciones: observacionesVerificaciones,
+                hubo_observaciones: $("hubo_observaciones").value,
+                numeros_nc: $("numeros_nc").value,
+                numeros_inc: $("numeros_inc").value,
+                formato_a4: $("formato_a4").value === "true",
+                fotos: {
+                    verificaciones: fotosPorVerificacion
+                },
+                conclusion: $("conclusion").value
+            };
+
+            try {
+                $("saveButton").disabled = true;
+
+                const response = await apiFetch(API + "/shift-closures/", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        result.detail || "No se pudo guardar el cierre."
+                    );
+                }
+
+                showMessage(
+                    "Cierre guardado correctamente. Número de informe: " +
+                    result.numero_informe,
+                    false
+                );
+
+                form.reset();
+
+            } catch (error) {
+                showMessage(error.message, true);
+
+            } finally {
+                $("saveButton").disabled = !catalog;
+            }
+        });
+
+        loadBaseCatalog();
+    </script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 
-
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
+from pathlib import Path
 
 from app.modules.users.routes import router as users_router
 from app.modules.processes.routes import router as processes_router
@@ -24,6 +24,7 @@ app = FastAPI(
 )
 
 
+# RUTAS API
 app.include_router(users_router, prefix="/users", tags=["Users"])
 app.include_router(processes_router, prefix="/processes", tags=["Processes"])
 app.include_router(sectors_router, prefix="/sectors", tags=["Sectors"])
@@ -32,10 +33,24 @@ app.include_router(machines_router, prefix="/machines", tags=["Machines"])
 app.include_router(templates_router, prefix="/templates", tags=["Templates"])
 app.include_router(questions_router, prefix="/questions", tags=["Questions"])
 app.include_router(audits_router, prefix="/audits", tags=["Audits"])
+
 app.include_router(
     shift_closures_router,
     prefix="/shift-closures",
     tags=["Shift Closures"]
+)
+
+
+# ALMACENAMIENTO DE FOTOS
+UPLOADS_DIR = Path("uploads")
+SHIFT_CLOSURES_UPLOADS_DIR = UPLOADS_DIR / "shift_closures"
+
+SHIFT_CLOSURES_UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
+
+app.mount(
+    "/uploads",
+    StaticFiles(directory=str(UPLOADS_DIR)),
+    name="uploads"
 )
 
 
