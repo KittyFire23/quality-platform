@@ -1,6 +1,11 @@
 
 # INFORME DE CIERRE DE AUDITORÍA POR TURNO
 # Catálogo basado en el formulario original.
+# Estructura preparada para futuras configuraciones administrativas.
+
+# ============================================================
+# DATOS GENERALES
+# ============================================================
 
 AUDITORES = [
     "CHULIAN PABLO",
@@ -38,6 +43,11 @@ SUPERVISORES_ARMADO = [
     "TIRADO , RAMON DARIO",
     "OTRO",
 ]
+
+
+# ============================================================
+# OPCIONES DE AUTOCONTROLES
+# ============================================================
 
 # Opciones compartidas por las preguntas de autocontrol 6 a 10.
 AUTOCONTROL_GENERAL = [
@@ -156,7 +166,11 @@ AUTOCONTROL_VALVULAS = [
 # La transcripción original no incluía las opciones de esta pregunta.
 AUTOCONTROL_ARMADO_MACH = None
 
-# Catálogo de las 13 preguntas de autocontrol.
+
+# ============================================================
+# PREGUNTAS DE AUTOCONTROL
+# ============================================================
+
 PREGUNTAS_AUTOCONTROL = [
     {"id": 6, "texto": "AUTOCONTROL VÁSTAGOS", "opciones": AUTOCONTROL_GENERAL},
     {"id": 7, "texto": "AUTOCONTROL CUERPOS", "opciones": AUTOCONTROL_GENERAL},
@@ -164,7 +178,7 @@ PREGUNTAS_AUTOCONTROL = [
     {"id": 9, "texto": "AUTOCONTROL LABRADOR ARMADO", "opciones": AUTOCONTROL_GENERAL},
     {"id": 10, "texto": "AUTOCONTROL KOSMOS ARMADO", "opciones": AUTOCONTROL_GENERAL},
     {"id": 11, "texto": "AUTOCONTROL EXTRUSIÓN", "opciones": AUTOCONTROL_EXTRUSION},
-    {"id": 12, "texto": "AUTOCONTROL LASERADO DE CUERPOS", "opciones": AUTOCONTROL_LASERADO},
+    {"id": 12, "texto": "AUTOCONTROL CUERPOS", "opciones": AUTOCONTROL_LASERADO},
     {"id": 13, "texto": "AUTOCONTROL ESTAMPADO", "opciones": AUTOCONTROL_ESTAMPADO},
     {"id": 14, "texto": "AUTOCONTROL CASQUILLOS CON SLEEVE", "opciones": AUTOCONTROL_SLEEVE},
     {"id": 15, "texto": "AUTOCONTROL CASQUILLOS CON ARANDELA", "opciones": AUTOCONTROL_ARANDELA},
@@ -173,12 +187,14 @@ PREGUNTAS_AUTOCONTROL = [
     {"id": 18, "texto": "AUTOCONTROL ARMADO DE MACH", "opciones": AUTOCONTROL_ARMADO_MACH},
 ]
 
-# Distribución confirmada por sector.
 AUTOCONTROLES_INYECCION = [6, 7, 8, 9, 10, 11, 12]
 AUTOCONTROLES_ARMADO = [13, 14, 15, 16, 17, 18]
 
 
-# Máquinas auditadas.
+# ============================================================
+# MÁQUINAS POR SECTOR
+# ============================================================
+
 MAQUINAS_INYECCION = [
     "13", "3", "16", "4", "19", "26", "20", "112", "8", "17",
     "11", "10", "18", "23", "28", "14", "30", "29", "47", "83",
@@ -188,11 +204,18 @@ MAQUINAS_INYECCION = [
 MAQUINAS_ARMADO = [
     "31", "98", "79", "80", "81", "41", "139", "38", "140",
     "43", "56", "61", "57", "69", "70", "71", "65", "73",
-    "51", "52", "53", "54", "Siliconado",
+    "51", "52", "53", "54", "Siliconado", "66",
 ]
 
+# Máquina conocida como no operativa.
+# Se conserva en el catálogo porque debe aparecer en los informes.
+MAQUINAS_NO_OPERATIVAS = ["139"]
 
-# Verificaciones y controles por sector.
+
+# ============================================================
+# VERIFICACIONES Y CONTROLES POR SECTOR
+# ============================================================
+
 VERIFICACIONES_INYECCION = [
     "Piezas actuales en sistema vs físicas",
     "ID, etiquetas, máquina, código, patrón de color",
@@ -239,7 +262,123 @@ HUBO_OBSERVACIONES = [
 OPCIONES_SI_NO = ["SI", "NO"]
 
 
-# Catálogo general de las 27 preguntas del informe.
+# ============================================================
+# ESTADOS DE MÁQUINAS
+# ============================================================
+
+ESTADOS_MAQUINAS = [
+    "OPERATIVA Y AUDITADA",
+    "OPERATIVA NO AUDITADA",
+    "MÁQUINA PARADA",
+    "SIN PRODUCCIÓN",
+    "FUERA DE SERVICIO",
+]
+
+
+# ============================================================
+# ÁREAS CONFIGURABLES Y RELACIONES
+# Base para el futuro panel de administración.
+#
+# Cada área puede tener:
+# - Un sector.
+# - Uno o varios autocontroles.
+# - Una o varias máquinas.
+#
+# Las listas pueden modificarse desde un futuro panel.
+# ============================================================
+
+AREAS_CONFIGURABLES = [
+    {
+        "id": "inyeccion_vastagos",
+        "sector": "INYECCIÓN",
+        "nombre": "Vástagos",
+        "autocontroles": [6],
+        "maquinas": [],
+    },
+    {
+        "id": "inyeccion_cuerpos",
+        "sector": "INYECCIÓN",
+        "nombre": "Cuerpos",
+        "autocontroles": [7, 12],
+        "maquinas": [],
+    },
+    {
+        "id": "inyeccion_domos",
+        "sector": "INYECCIÓN",
+        "nombre": "Domos / Pulsadores",
+        "autocontroles": [8],
+        "maquinas": [],
+    },
+    {
+        "id": "inyeccion_labrador",
+        "sector": "INYECCIÓN",
+        "nombre": "Labrador armado",
+        "autocontroles": [9],
+        "maquinas": [],
+    },
+    {
+        "id": "inyeccion_kosmos",
+        "sector": "INYECCIÓN",
+        "nombre": "Kosmos armado",
+        "autocontroles": [10],
+        "maquinas": [],
+    },
+    {
+        "id": "inyeccion_extrusion",
+        "sector": "INYECCIÓN",
+        "nombre": "Extrusión",
+        "autocontroles": [11],
+        "maquinas": [],
+    },
+    {
+        "id": "armado_estampado",
+        "sector": "ARMADO",
+        "nombre": "Estampado",
+        "autocontroles": [13],
+        "maquinas": [],
+    },
+    {
+        "id": "armado_sleeve",
+        "sector": "ARMADO",
+        "nombre": "Sleeve",
+        "autocontroles": [14],
+        "maquinas": [],
+    },
+    {
+        "id": "armado_arandela",
+        "sector": "ARMADO",
+        "nombre": "Casquillos con arandela",
+        "autocontroles": [15],
+        "maquinas": [],
+    },
+    {
+        "id": "armado_prearmado",
+        "sector": "ARMADO",
+        "nombre": "Prearmado",
+        "autocontroles": [16],
+        "maquinas": [],
+    },
+    {
+        "id": "armado_valvulas",
+        "sector": "ARMADO",
+        "nombre": "Armado de válvulas",
+        "autocontroles": [17],
+        "maquinas": ["41", "38", "140", "139", "43"],
+    },
+    {
+        "id": "armado_mach",
+        "sector": "ARMADO",
+        "nombre": "MACH / Pulsadores",
+        "autocontroles": [18],
+        "maquinas": ["66"],
+    },
+]
+
+
+# ============================================================
+# CATÁLOGO GENERAL DE LAS 27 PREGUNTAS DEL INFORME
+# ============================================================
+
 PREGUNTAS_CIERRE = [
     {"id": 1, "texto": "TURNO", "obligatoria": True},
     {"id": 2, "texto": "AUDITOR", "obligatoria": True},

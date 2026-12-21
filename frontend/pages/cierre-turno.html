@@ -23,9 +23,14 @@
         .hint { font-size:11px; color:#8190a6; }
         .dynamic-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
         .check-item { display:flex; gap:10px; align-items:center; padding:10px; background:#f7f9fc; border-radius:7px; font-size:13px; }
-        .check-item input { width:16px; height:16px; }
-        .verify-row { display:grid; grid-template-columns:1fr 180px; gap:15px; align-items:center; padding:11px 0; border-bottom:1px solid #edf0f4; font-size:13px; }
-        .verify-row select { padding:9px; border:1px solid #d8dee8; border-radius:7px; background:white; }
+        .machine-row { display:grid; grid-template-columns:100px minmax(220px,1fr); gap:12px; align-items:center; padding:11px 13px; background:#f7f9fc; border:1px solid #edf0f4; border-radius:8px; }
+        .machine-name { font-size:13px; font-weight:700; color:#344054; }
+        .machine-row select, .verify-row select { width:100%; padding:9px; border:1px solid #d8dee8; border-radius:7px; background:white; }
+        .machine-row small { grid-column:1/-1; color:#9a5b13; font-size:11px; }
+        .verify-row { display:grid; grid-template-columns:minmax(180px,1fr) 160px; gap:15px; align-items:center; padding:13px 0; border-bottom:1px solid #edf0f4; font-size:13px; }
+        .verify-detail { grid-column:1/-1; }
+        .verify-detail textarea { width:100%; min-height:65px; padding:9px; border:1px solid #d8dee8; border-radius:7px; font:inherit; font-size:13px; resize:vertical; }
+        .verify-detail[hidden] { display:none; }
         .actions { display:flex; justify-content:flex-end; gap:12px; margin-top:20px; }
         .primary-action { background:#159b69; color:white; border:0; border-radius:7px; padding:12px 22px; font-weight:bold; cursor:pointer; }
         .secondary-action { background:white; color:#536174; border:1px solid #d8dee8; border-radius:7px; padding:12px 18px; cursor:pointer; }
@@ -38,6 +43,7 @@
             .form-container { padding:18px 12px; }
             .fields,.dynamic-list { grid-template-columns:1fr; }
             .verify-row { grid-template-columns:1fr; gap:8px; }
+            .machine-row { grid-template-columns:1fr; gap:8px; }
             .form-card { padding:17px; }
         }
     </style>
@@ -91,6 +97,13 @@
                         </select>
                     </div>
 
+                    <div class="field">
+                        <label for="estado_produccion">Estado general de producción</label>
+                        <select id="estado_produccion">
+                            <option value="">Seleccionar estado</option>
+                        </select>
+                    </div>
+
                     <div class="field full">
                         <label for="supervisor">Supervisor del sector</label>
                         <select id="supervisor" required disabled>
@@ -106,8 +119,8 @@
             </section>
 
             <section class="form-card" id="maquinasCard" hidden>
-                <h2>3. Máquinas auditadas</h2>
-                <p class="hint">Marque todas las máquinas que fueron auditadas.</p>
+                <h2>3. Estado individual de máquinas</h2>
+                <p class="hint">Seleccione el estado real de cada máquina. Solo las que figuren como OPERATIVA Y AUDITADA se contabilizarán como auditadas.</p>
                 <div id="maquinas" class="dynamic-list"></div>
             </section>
 
@@ -234,6 +247,14 @@
 
         let catalog = null;
 
+        const ESTADOS_PRODUCCION = [
+            "PRODUCCIÓN NORMAL",
+            "PRODUCCIÓN PARCIAL",
+            "SECTOR SIN PRODUCIR",
+            "DETENIDO POR INCONVENIENTES",
+            "PARADA PROGRAMADA"
+        ];
+
         function addOptions(select, values) {
             select.innerHTML = '<option value="">Seleccionar</option>';
 
@@ -281,6 +302,7 @@
                 const data = await response.json();
 
                 addOptions($("turno"), data.turnos);
+                addOptions($("estado_produccion"), data.estados_produccion || ESTADOS_PRODUCCION);
 
                 if (role === "administrador") {
                     addOptions($("auditor"), data.auditores);
@@ -329,6 +351,7 @@
 
                 addOptions($("hubo_observaciones"), catalog.hubo_observaciones);
 
+                addOptions($("estado_produccion"), catalog.estados_produccion || ESTADOS_PRODUCCION);
                 renderAutocontroles();
                 renderMaquinas();
                 renderVerificaciones();
@@ -382,16 +405,42 @@
             const container = $("maquinas");
             container.innerHTML = "";
 
+            const estados = catalog.estados_maquinas || [
+                "OPERATIVA Y AUDITADA",
+                "OPERATIVA NO AUDITADA",
+                "MÁQUINA PARADA",
+                "SIN PRODUCCIÓN",
+                "FUERA DE SERVICIO"
+            ];
+
+            const maquinasNoOperativas = catalog.maquinas_no_operativas || [];
+
             catalog.maquinas.forEach(machine => {
-                const label = document.createElement("label");
-                label.className = "check-item";
+                const row = document.createElement("div");
+                row.className = "machine-row";
 
-                const input = document.createElement("input");
-                input.type = "checkbox";
-                input.value = machine;
+                const name = document.createElement("span");
+                name.className = "machine-name";
+                name.textContent = "Máquina " + machine;
 
-                label.append(input, document.createTextNode(machine));
-                container.appendChild(label);
+                const select = document.createElement("select");
+                select.dataset.machine = machine;
+                select.required = true;
+                addOptions(select, estados);
+
+                if (maquinasNoOperativas.includes(machine)) {
+                    // La máquina 139 suele estar fuera de servicio,
+                    // pero el auditor puede cambiar el estado en cada turno.
+                    select.value = "FUERA DE SERVICIO";
+
+                    const note = document.createElement("small");
+                    note.textContent = "Estado predeterminado: FUERA DE SERVICIO. Puede cambiarlo según la situación real del turno.";
+                    row.append(name, select, note);
+                } else {
+                    row.append(name, select);
+                }
+
+                container.appendChild(row);
             });
         }
 
@@ -409,10 +458,25 @@
                 const select = document.createElement("select");
                 select.dataset.verificacion = item;
                 select.required = true;
-
                 addOptions(select, catalog.opciones_verificacion);
 
-                row.append(label, select);
+                const detail = document.createElement("div");
+                detail.className = "verify-detail";
+                detail.hidden = true;
+
+                const textarea = document.createElement("textarea");
+                textarea.dataset.observacion = item;
+                textarea.placeholder = "Describa el motivo del NO OK...";
+
+                select.addEventListener("change", () => {
+                    const isNoOk = select.value === "NO OK";
+                    detail.hidden = !isNoOk;
+                    textarea.required = isNoOk;
+                    if (!isNoOk) textarea.value = "";
+                });
+
+                detail.appendChild(textarea);
+                row.append(label, select, detail);
                 container.appendChild(row);
             });
         }
@@ -464,15 +528,29 @@
                 }
             });
 
-            const maquinas = [
-                ...document.querySelectorAll("#maquinas input:checked")
-            ].map(input => input.value);
+            const estadosMaquinas = {};
+            document.querySelectorAll("[data-machine]").forEach(select => {
+                if (select.value) {
+                    estadosMaquinas[select.dataset.machine] = select.value;
+                }
+            });
+
+            const maquinas = Object.entries(estadosMaquinas)
+                .filter(([, estado]) => estado === "OPERATIVA Y AUDITADA")
+                .map(([machine]) => machine);
 
             const verificaciones = {};
+            const observacionesVerificaciones = {};
 
             document.querySelectorAll("[data-verificacion]").forEach(select => {
                 if (select.value) {
                     verificaciones[select.dataset.verificacion] = select.value;
+                }
+            });
+
+            document.querySelectorAll("[data-observacion]").forEach(textarea => {
+                if (textarea.value.trim()) {
+                    observacionesVerificaciones[textarea.dataset.observacion] = textarea.value.trim();
                 }
             });
 
@@ -494,9 +572,21 @@
                 return;
             }
 
+            if (Object.keys(estadosMaquinas).length !== catalog.maquinas.length) {
+                showMessage("Seleccione un estado para todas las máquinas.", true);
+                return;
+            }
+
             if (Object.keys(verificaciones).length !== catalog.verificaciones.length) {
                 showMessage("Complete todas las verificaciones del sector.", true);
                 return;
+            }
+
+            for (const [verificacion, resultado] of Object.entries(verificaciones)) {
+                if (resultado === "NO OK" && !observacionesVerificaciones[verificacion]) {
+                    showMessage("La verificación '" + verificacion + "' está en NO OK y requiere una observación.", true);
+                    return;
+                }
             }
 
             const payload = {
@@ -508,9 +598,12 @@
                 sector_id: sectorSelect.value === "ARMADO" ? 1 : 2,
                 sector_nombre: sectorSelect.value,
                 supervisor: $("supervisor").value,
+                estado_produccion: $("estado_produccion").value || null,
                 autocontroles,
                 maquinas_auditadas: maquinas,
+                estados_maquinas: estadosMaquinas,
                 verificaciones,
+                observaciones_verificaciones: observacionesVerificaciones,
                 hubo_observaciones: $("hubo_observaciones").value,
                 numeros_nc: $("numeros_nc").value,
                 numeros_inc: $("numeros_inc").value,

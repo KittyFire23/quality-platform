@@ -1,5 +1,4 @@
 
-
 from fastapi import APIRouter, HTTPException, Depends
 from sqlalchemy import desc
 
@@ -53,13 +52,33 @@ def get_shift_closure_catalog(
         if pregunta["id"] in ids_autocontrol
     ]
 
+    # Áreas correspondientes al sector seleccionado.
+    areas = [
+        area
+        for area in catalog.AREAS_CONFIGURABLES
+        if area["sector"] == sector_normalizado
+    ]
+
+    # Máquinas que tienen un estado inicial especial.
+    maquinas_no_operativas = [
+        maquina
+        for maquina in catalog.MAQUINAS_NO_OPERATIVAS
+        if maquina in maquinas
+    ]
+
     return {
         "sector": sector_normalizado,
+
         "turnos": catalog.TURNOS,
         "auditores": catalog.AUDITORES,
         "supervisores": supervisores,
+
         "autocontroles": preguntas_autocontrol,
+        "areas": areas,
+
         "maquinas": maquinas,
+        "maquinas_no_operativas": maquinas_no_operativas,
+
         "verificaciones": verificaciones,
         "opciones_verificacion": catalog.OPCIONES_VERIFICACION,
 
@@ -71,16 +90,11 @@ def get_shift_closure_catalog(
             "PARADA PROGRAMADA"
         ],
 
-        "estados_maquinas": [
-            "AUDITADA",
-            "NO AUDITADA",
-            "MÁQUINA PARADA",
-            "SIN PRODUCCIÓN",
-            "FUERA DE SERVICIO"
-        ],
+        "estados_maquinas": catalog.ESTADOS_MAQUINAS,
 
         "hubo_observaciones": catalog.HUBO_OBSERVACIONES,
         "opciones_si_no": catalog.OPCIONES_SI_NO,
+
         "conclusion": catalog.CONCLUSION_TEXTO
     }
 
